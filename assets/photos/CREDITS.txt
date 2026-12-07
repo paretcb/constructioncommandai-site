@@ -1,0 +1,38 @@
+# Photo credits
+
+Every photograph on the site comes from Unsplash's free library and is used under the **Unsplash License** (free for commercial use, no permission needed, credit appreciated but not required): https://unsplash.com/license
+
+All were downloaded on **2026-12-06**. Each photo's own page was opened and showed "Free to use under the Unsplash License" before download. Nothing came from Unsplash+ (the paid library), Pexels, or any sign-in-only source.
+
+Each photo was looked at before use and chosen to have no recognisable face, no readable company logo, no branded equipment in focus and no identifiable private building. If you ever swap one, apply the same test.
+
+## Photos used on the site (9)
+
+| Files in this folder | Where it appears | Photographer | Source page | Changes made |
+|---|---|---|---|---|
+| `hero-cranes-2000.webp`, `hero-cranes-1200.webp`, `hero-cranes-tall-900.webp` | Top of the page, behind the headline | Feng Sun | https://unsplash.com/photos/5AmT_FPF5Jo | Cropped. The wide version is mirrored left to right so the cranes sit away from the headline. The tall version (phones) is cropped upright. |
+| `deck-aerial-1600.webp`, `deck-aerial-900.webp` | "From chaos to command" section, background | Ricardo Gomez Angel | https://unsplash.com/photos/7bzbyafVTYg | Resized only. Shown behind a dark overlay. |
+| `rebar-mat-1600.webp`, `rebar-mat-900.webp` | Calculator section, background | Ricardo Gomez Angel | https://unsplash.com/photos/HXBP4Nud8PQ | Resized, and darkened by half in the file itself so it stays small and sits behind text. |
+| `rebar-tying-900.webp`, `rebar-tying-600.webp` | "How it works" section | Ricardo Gomez Angel | https://unsplash.com/photos/jYNvXKTUYvs | Slight crop at the sides. |
+| `excavation-crew-1000.webp`, `excavation-crew-600.webp` | "General contractors" card | Fons Heijnsbroek | https://unsplash.com/photos/4xLxkDeiJC0 | Top of the frame cropped off. |
+| `timber-framing-1000.webp`, `timber-framing-600.webp` | "Developers" card | Troy Mortier | https://unsplash.com/photos/dUYELbt-H-E | Resized only. |
+| `steel-frame-1000.webp`, `steel-frame-600.webp` | "Owners" card | Seyed Amir Mohammad Tabatabaee | https://unsplash.com/photos/wDdJ4M3_VLk | Cropped at the edges. |
+| `steel-welder-1200.webp`, `steel-welder-700.webp` | "Who builds it" section | Jason Richard | https://unsplash.com/photos/Hlhc8gQUW6I | Resized only. The page shifts its colour slightly toward orange when displaying it; the file is unchanged. |
+| `cranes-dusk-2000.webp`, `cranes-dusk-1000.webp` | Closing section, behind "See your own jobs in a command center." | Tye Doring | https://unsplash.com/photos/a7xke_rxZRs | Top of the frame cropped off. |
+
+All were converted to WebP and resized (largest side 2000 px for full-width pictures, about 1000 px for cards). Every file is under 250 KB.
+
+The photographers are also thanked by name, with links, under "Photo credits" at the foot of the page.
+
+## Downloaded but not used
+
+These sit in `website\_build\raw-photos\` only. They are not part of the site and are not shown anywhere.
+
+- Eight larger files that made the shortlist and were then dropped: Artem Labunsky (https://unsplash.com/photos/c9p30E94OUU), Ray Donnelly (https://unsplash.com/photos/YybYC5zC1Mk), Toni Reed (https://unsplash.com/photos/dSjrv4w1g1Q), Naveen Naidu (https://unsplash.com/photos/kpFClmPZdYQ), Troy Mortier (https://unsplash.com/photos/rxfWPJUUClo and https://unsplash.com/photos/eKY6_9W_iqY), Abhishek Kirloskar (https://unsplash.com/photos/ncqwTBV5qCA), Jason Richard (https://unsplash.com/photos/rFEpX_HK0FQ).
+- Ninety-four small preview copies (520 px wide) used only to compare candidates. The list of all of them, with photographer names, is `website\_build\candidates.txt`.
+
+## Not photographs
+
+- The screens in `assets\screens\` are our own screenshots of the working sample. No one else's picture is in them.
+- The logo files in `assets\brand\` are copies of the ConstructionCommand brand files.
+- Fonts in `assets\fonts\` (Montserrat, Inter, Big Shoulders Stencil) are under the SIL Open Font License; the licence text for each sits beside it in that folder.

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConstructionCommand | AI-powered command centers for general contractors, developers and owners</title>
+<meta name="description" content="ConstructionCommand builds custom AI-powered command centers for general contractors, developers and owners. One screen for your jobs, subs, permits, inspections and draws, built around the tools you already use. Click through the working sample.">
+<meta name="theme-color" content="#0C131A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://constructioncommandai.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ConstructionCommand">
+<meta property="og:title" content="ConstructionCommand | Take command of your construction projects">
+<meta property="og:description" content="Custom AI-powered command centers for general contractors, developers and owners. Built around the tools you already use. Click through the working sample.">
+<meta property="og:image" content="https://constructioncommandai.com/assets/brand/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ConstructionCommand logo on a graphite background">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/montserrat-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.className += " js";</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+
+<!-- Icons, drawn once and reused. Nothing is loaded from another site. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 2v7M12 15v7M2 12h7M15 12h7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="7" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V17M8 7.2v.1M12 17v-6.5M12 13.2c0-1.6 1-2.7 2.4-2.7s2.1 1 2.1 2.6V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+</svg>
+
+<!-- ============ HEADER ============ -->
+<header class="site-head" id="top">
+  <div class="wrap head-in">
+    <a class="logo" href="#top" aria-label="ConstructionCommand, back to the top">
+      <img src="assets/brand/logo-horizontal-48.png" srcset="assets/brand/logo-horizontal-48.png 1x, assets/brand/logo-horizontal-96.png 2x, assets/brand/logo-horizontal-144.png 3x" width="175" height="48" alt="Construction Command AI">
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#sample">The sample</a>
+      <a href="#services">What we build</a>
+      <a href="#who">Who it's for</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <a class="btn btn-solid btn-sm head-cta" href="#contact" data-link="booking">Book a walkthrough</a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+      <svg class="ic ic-open" aria-hidden="true"><use href="#i-menu"/></svg>
+      <svg class="ic ic-shut" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" aria-labelledby="hero-h">
+  <picture class="hero-photo">
+    <source media="(max-width: 700px)" srcset="assets/photos/hero-cranes-tall-900.webp" width="900" height="1041">
+    <img src="assets/photos/hero-cranes-1200.webp" srcset="assets/photos/hero-cranes-1200.webp 1200w, assets/photos/hero-cranes-2000.webp 2000w" sizes="(min-width: 701px) 80vw, 100vw" width="2000" height="1427" alt="Tower cranes over a building site, black against a blue and orange sky at the end of the day" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>ConstructionCommand <span class="slash">/</span> Project intelligence</p>
+      <h1 id="hero-h">Take command of your construction projects.</h1>
+      <p class="hero-sub">AI-powered command centers built for general contractors, developers, and owners. One place to manage your projects, people, data, and decisions.</p>
+      <div class="cta-row">
+        <a class="btn btn-solid btn-lg" href="#contact" data-link="booking">Build Your Command Center <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-line btn-lg" href="../samples/construction-command-center.html" data-link="demo" target="_blank" rel="noopener">Open the working sample <svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+      </div>
+      <p class="hero-note">Starts with a 20-minute walkthrough. No slides. No form to fill in.</p>
+      <p class="hero-line"><span class="rule" aria-hidden="true"></span>One platform. Total project visibility.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE SCREEN, RIGHT UNDER THE HERO ============ -->
+<section class="lead-screen" aria-labelledby="lead-h">
+  <div class="wrap">
+    <h2 class="sr" id="lead-h">A first look at the working sample</h2>
+    <figure class="console console-hero brackets" id="loop">
+      <div class="console-bar">
+        <span class="console-name"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>Working sample <span class="dim">· Northline Builders (fictional)</span></span>
+        <span class="tag-sample">Sample data</span>
+      </div>
+      <div class="console-screen loop-stack">
+        <img class="loop-img is-on" src="assets/screens/gc-overview-800.webp" srcset="assets/screens/gc-overview-800.webp 800w, assets/screens/gc-overview-1600.webp 1600w" sizes="(min-width: 1240px) 1160px, 94vw" width="1600" height="1000" alt="The builder's overview page in the sample: nine active jobs, contract value, pending change orders, a morning brief, a list of items waiting for approval and a map of job sites" decoding="async">
+        <img class="loop-img" data-src="assets/screens/gc-trades-bars-800.webp" data-srcset="assets/screens/gc-trades-bars-800.webp 800w, assets/screens/gc-trades-bars-1600.webp 1600w" sizes="(min-width: 1240px) 1160px, 94vw" width="1600" height="1000" alt="The sub schedules page in the sample: a three-week bar board per trade with notes in orange and red where a sub is double-booked or work ahead is finishing late" decoding="async" hidden>
+        <img class="loop-img" data-src="assets/screens/gc-county-800.webp" data-srcset="assets/screens/gc-county-800.webp 800w, assets/screens/gc-county-1600.webp 1600w" sizes="(min-width: 1240px) 1160px, 94vw" width="1600" height="1000" alt="The permits page in the sample: one card for each of six permit offices showing permits, inspections due and the next inspection" decoding="async" hidden>
+      </div>
+      <figcaption class="loop-foot">
+        <div class="loop-tabs" role="group" aria-label="Choose a screen">
+          <button type="button" class="loop-tab is-on" aria-pressed="true" data-i="0"><b>01</b> Every job on one screen</button>
+          <button type="button" class="loop-tab" aria-pressed="false" data-i="1"><b>02</b> Schedule conflicts, flagged</button>
+          <button type="button" class="loop-tab" aria-pressed="false" data-i="2"><b>03</b> Six permit offices, one page</button>
+        </div>
+        <button type="button" class="loop-pause" id="loop-pause" aria-pressed="false" hidden>
+          <svg class="ic ic-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg>
+          <span class="loop-pause-t">Pause</span>
+        </button>
+      </figcaption>
+    </figure>
+
+    <div class="facts" aria-label="What is in the working sample">
+      <p class="facts-label">In the working sample</p>
+      <dl class="facts-list">
+        <div class="fact reveal"><dt class="num">4</dt><dd><b>sign-ins.</b> Builder, owner, lender, sub. Each sees only their own slice.</dd></div>
+        <div class="fact reveal"><dt class="num">9</dt><dd><b>jobs on one screen,</b> spread across DC, Maryland and Virginia.</dd></div>
+        <div class="fact reveal"><dt class="num">23</dt><dd><b>permits</b> tracked across six permit offices.</dd></div>
+        <div class="fact reveal"><dt class="num">10</dt><dd><b>draw items</b> checked against the job records before anything goes to the bank.</dd></div>
+      </dl>
+      <p class="facts-foot">These are counts from the sample, which uses a fictional builder and made-up job data. They are not customer results. We have no customers yet, so we show the work instead.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FROM CHAOS TO COMMAND ============ -->
+<section class="sec sec-chaos" id="chaos" aria-labelledby="chaos-h">
+  <picture class="sec-photo">
+    <img src="assets/photos/deck-aerial-900.webp" srcset="assets/photos/deck-aerial-900.webp 900w, assets/photos/deck-aerial-1600.webp 1600w" sizes="100vw" width="1600" height="1057" alt="A concrete deck seen from above in black and white, with workers in orange spread across it among stacked formwork and rebar" loading="lazy" decoding="async">
+  </picture>
+  <div class="sec-shade" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>From chaos to command</p>
+      <h2 id="chaos-h">The thing that bites you is in the tab you did not open.</h2>
+      <p class="lede">Ask a builder running six jobs what needs them today, then watch where they look. The schedule. A permit portal. The draw spreadsheet. Three text threads with subs. None of those is wrong. There are just too many.</p>
+    </div>
+
+    <div class="ba" id="ba" data-state="before">
+      <div class="ba-switch reveal" role="group" aria-label="Compare Monday morning without and with a command center">
+        <button type="button" class="ba-btn is-on" data-ba="before" aria-pressed="true">Monday, 6:30 a.m. today</button>
+        <button type="button" class="ba-btn" data-ba="after" aria-pressed="false">Monday, 6:30 a.m. in command</button>
+      </div>
+
+      <div class="ba-panels">
+        <div class="ba-panel ba-before" id="ba-before">
+          <h3 class="ba-title"><span class="hazard" aria-hidden="true"></span>Eight places to look before coffee</h3>
+          <ul class="pile" aria-label="Where the information lives today">
+            <li class="chit c1"><span>Spreadsheet</span>Master schedule v14 FINAL (2).xlsx</li>
+            <li class="chit c2"><span>Permit portal</span>Number 1 of 6. Log in to check.</li>
+            <li class="chit c3"><span>Text thread</span>Framer: &ldquo;running a couple days behind&rdquo;</li>
+            <li class="chit c4"><span>Email</span>RE: RE: FW: RFI-014 embed plates</li>
+            <li class="chit c5"><span>Spreadsheet</span>Draw 3 backup. Lien waivers?</li>
+            <li class="chit c6"><span>Whiteboard</span>Trailer whiteboard, photo from Thursday</li>
+            <li class="chit c7"><span>Voicemail</span>Lender's inspector, 4:52 Friday</li>
+            <li class="chit c8"><span>PDF</span>Insurance certificate. Expired?</li>
+          </ul>
+          <p class="ba-note">One date moved and nobody told the next trade. The draw was &ldquo;ready&rdquo; except for one lien waiver. You find out on the day.</p>
+        </div>
+
+        <div class="ba-panel ba-after" id="ba-after">
+          <h3 class="ba-title"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>One message, built from the job records</h3>
+          <div class="ba-after-grid">
+            <ul class="ticks">
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>The decisions waiting on you</li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Who is on site today, by job</li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Schedule conflicts in the next three weeks</li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Permit changes found since yesterday</li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Which draw is waiting on whom</li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Whose insurance certificate is about to lapse</li>
+            </ul>
+            <figure class="console console-sm">
+              <div class="console-bar"><span class="console-name">Daily digest</span><span class="tag-sample">Sample data</span></div>
+              <div class="console-screen"><img src="assets/screens/gc-digest-800.webp" srcset="assets/screens/gc-digest-800.webp 800w, assets/screens/gc-digest-1600.webp 1600w" sizes="(min-width: 1000px) 560px, 92vw" width="1600" height="1000" alt="The daily digest in the sample: a morning message listing decisions waiting, who is on site and today's inspections" loading="lazy" decoding="async"></div>
+            </figure>
+          </div>
+          <p class="ba-note">Not a dashboard you have to go and read. A short note that says what changed and what needs you, with a link to the page. The owner, the lender and each sub get their own version.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <p class="notes-label">What the industry's own surveys say</p>
+      <div class="notes-grid">
+        <figure class="note reveal">
+          <blockquote><span class="num">5&frac12;</span> hours a week, per team member, spent &ldquo;hunting down project data&rdquo; such as revised drawings and cut sheets.</blockquote>
+          <figcaption>PlanGrid and FMI, <cite>Construction Disconnected</cite>, 2018. Survey of 599 US construction leaders. <a href="https://www.prnewswire.com/news-releases/new-research-from-plangrid-and-fmi-identifies-factors-costing-the-construction-industry-more-than-177-billion-annually-300689826.html" target="_blank" rel="noopener">Source</a></figcaption>
+        </figure>
+        <figure class="note reveal">
+          <blockquote><span class="num">30%</span> of respondents said more than half of their project data is &ldquo;bad&rdquo;.</blockquote>
+          <figcaption>Autodesk and FMI, <cite>Harnessing the Data Advantage in Construction</cite>, 2021. More than 3,900 respondents worldwide. <a href="https://adsknews.autodesk.com/en/pressrelease/study-from-autodesk-and-fmi-finds-better-data-strategies-could-save-the-global-construction-industry-1-85-trillion/" target="_blank" rel="noopener">Source</a></figcaption>
+        </figure>
+        <figure class="note reveal">
+          <blockquote><span class="num">49</span> hours a month: what general contractors spend &ldquo;just to get paid&rdquo;.</blockquote>
+          <figcaption>Rabbet, <cite>2026 Construction Payments Report</cite>. A vendor report; its web page does not state the sample size. <a href="https://rabbet.com/reports/2026-construction-payments-report" target="_blank" rel="noopener">Source</a></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE WORKING SAMPLE (interactive tour) ============ -->
+<section class="sec sec-sample" id="sample" aria-labelledby="sample-h">
+  <div class="blueprint" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>The working sample</p>
+      <h2 id="sample-h">Don't take our word for it. Click through one.</h2>
+      <p class="lede">This is a working command center, built for a builder that does not exist. Sign in as the builder, the owner, the lender or a sub and see what each one gets.</p>
+      <p class="plain-note"><strong>Plainly:</strong> the sample uses a fictional builder, Northline Builders, and made-up jobs, people and dollar figures. The one real thing in it is the site map, which is drawn from public parcel records.</p>
+    </div>
+
+    <div class="tour" id="tour">
+      <div class="tour-roles" role="tablist" aria-label="See the sample as">
+        <span class="tour-roles-l" aria-hidden="true">See it as</span>
+        <button type="button" role="tab" id="tab-gc" aria-controls="panel-gc" aria-selected="true" class="role-tab is-on">The builder</button>
+        <button type="button" role="tab" id="tab-owner" aria-controls="panel-owner" aria-selected="false" class="role-tab" tabindex="-1">The owner</button>
+        <button type="button" role="tab" id="tab-lender" aria-controls="panel-lender" aria-selected="false" class="role-tab" tabindex="-1">The lender</button>
+        <button type="button" role="tab" id="tab-sub" aria-controls="panel-sub" aria-selected="false" class="role-tab" tabindex="-1">A sub</button>
+      </div>
+
+      <!-- Builder -->
+      <div class="tour-panel is-on" id="panel-gc" role="tabpanel" aria-labelledby="tab-gc">
+        <div class="tour-side">
+          <p class="tour-kicker">A Monday on the job, as the builder</p>
+          <ol class="steps">
+            <li><button type="button" class="step is-on" aria-current="step" data-shot="gc-digest" data-alt="The daily digest in the sample: a morning message listing decisions waiting, who is on site and today's inspections"><span class="step-t">6:30 a.m.</span><span class="step-h">One message says what needs you</span><span class="step-c">Decisions waiting, who is on site, what moved since yesterday. It is built from the job records, so nobody types it.</span></button></li>
+            <li><button type="button" class="step" data-shot="gc-overview" data-alt="The builder's overview page in the sample: nine active jobs, contract value, pending change orders, a morning brief and a map of job sites"><span class="step-t">6:45 a.m.</span><span class="step-h">Every job on one screen</span><span class="step-c">Nine jobs, crews, inspections and dollars. The alerts are worked out from the records. You stop opening six tabs to find the one that bites.</span></button></li>
+            <li><button type="button" class="step" data-shot="gc-trades-board" data-alt="The flagged table on the sub schedules page: each row is an activity that will not work as scheduled, with the reason in orange or red"><span class="step-t">7:15 a.m.</span><span class="step-h">The schedule conflict, three weeks out</span><span class="step-c">A sub booked on two jobs with more work than crew. Work ahead that finishes after the next trade starts. Two trades in one area. You fix it Monday, not on the day.</span></button></li>
+            <li><button type="button" class="step" data-shot="gc-county" data-alt="The permits page in the sample: one card for each of six permit offices showing permits, inspections due and the next inspection"><span class="step-t">9:00 a.m.</span><span class="step-h">Six permit offices on one page</span><span class="step-c">What is not issued, what expires within 45 days, which inspection is next. A failed inspection does not sit unseen for three days.</span></button></li>
+            <li><button type="button" class="step" data-shot="gc-drawprep" data-alt="The draw package page in the sample: a ten-item checklist with one lien waiver marked missing, next to the pay application summary"><span class="step-t">1:00 p.m.</span><span class="step-h">The draw goes out complete</span><span class="step-c">Ten items checked against the records: pay app, sub pay apps, lien waivers, insurance, change orders, photos. You see the missing waiver before the lender does.</span></button></li>
+            <li><button type="button" class="step" data-shot="gc-report" data-alt="A weekly owner report in the sample for an apartment job: a written summary, contract billed, expected finish and a milestone table"><span class="step-t">Friday, 2:00</span><span class="step-h">The owner's report is drafted. You approve it.</span><span class="step-c">A weekly progress report for each owner and lender, written from the week's records. Nothing goes out until a person has read it and said yes.</span></button></li>
+            <li><button type="button" class="step" data-shot="gc-sitemap" data-alt="The site map in the sample: a job site outlined on real parcel lines, with the parcel's zoning, lot size and links to the county's record pages"><span class="step-t">Any time</span><span class="step-h">Know the ground under every job</span><span class="step-c">Each job sits on its public parcel outline, with zoning, lot size and links to the county's own record and permit pages.</span></button></li>
+            <li><button type="button" class="step" data-shot="gc-voice" data-alt="The voice assistant panel in the sample answering the question, what is waiting on me, with a list of decisions"><span class="step-t">Any time</span><span class="step-h">Ask the job a question out loud</span><span class="step-c">&ldquo;What is waiting on me?&rdquo; It answers from the records and opens the page. In the sample it follows fixed rules. A live build uses a real AI voice model.</span></button></li>
+          </ol>
+        </div>
+        <div class="tour-main">
+          <figure class="console brackets">
+            <div class="console-bar"><span class="console-name"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>Builder sign-in <span class="dim">· Northline Builders (fictional)</span></span><span class="tag-sample">Sample data</span></div>
+            <div class="console-screen"><img class="tour-img" src="assets/screens/gc-digest-800.webp" srcset="assets/screens/gc-digest-800.webp 800w, assets/screens/gc-digest-1600.webp 1600w" sizes="(min-width: 1100px) 760px, 94vw" width="1600" height="1000" alt="The daily digest in the sample: a morning message listing decisions waiting, who is on site and today's inspections" loading="lazy" decoding="async"></div>
+          </figure>
+          <div class="tour-cap" aria-live="polite">
+            <div class="tour-cap-text"><p class="tour-cap-h"></p><p class="tour-cap-c"></p></div>
+            <div class="tour-nav"><a class="tour-zoom" href="assets/screens/gc-digest-1600.webp" target="_blank" rel="noopener">Enlarge <svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a><button type="button" class="tour-prev" aria-label="Previous screen"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="tour-count"></span><button type="button" class="tour-next" aria-label="Next screen"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Owner -->
+      <div class="tour-panel" id="panel-owner" role="tabpanel" aria-labelledby="tab-owner">
+        <div class="tour-side">
+          <p class="tour-kicker">What the project owner sees</p>
+          <ol class="steps">
+            <li><button type="button" class="step is-on" aria-current="step" data-shot="owner-home" data-alt="The owner's page in the sample: two projects with status, contract billed and a list of items that need the owner's attention"><span class="step-t">Their view</span><span class="step-h">Their projects only. Never your costs.</span><span class="step-c">Status, milestones, photos and what is waiting on their decision. Not your margin, not your sub pricing, not your other jobs.</span></button></li>
+            <li><button type="button" class="step" data-shot="owner-budget" data-alt="The owner's budget and change orders page in the sample: a pending change order with approve and decline buttons above a budget table"><span class="step-t">Their move</span><span class="step-h">Change orders get an answer</span><span class="step-c">Approve or decline on the page, with the dollar figure in front of them. The decision lands on your screen and clears the hold.</span></button></li>
+          </ol>
+        </div>
+        <div class="tour-main">
+          <figure class="console brackets">
+            <div class="console-bar"><span class="console-name"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>Owner sign-in <span class="dim">· Marlowe Glen Partners (fictional)</span></span><span class="tag-sample">Sample data</span></div>
+            <div class="console-screen"><img class="tour-img" src="assets/screens/owner-home-800.webp" srcset="assets/screens/owner-home-800.webp 800w, assets/screens/owner-home-1600.webp 1600w" sizes="(min-width: 1100px) 760px, 94vw" width="1600" height="1000" alt="The owner's page in the sample: two projects with status, contract billed and a list of items that need the owner's attention" loading="lazy" decoding="async"></div>
+          </figure>
+          <div class="tour-cap" aria-live="polite">
+            <div class="tour-cap-text"><p class="tour-cap-h"></p><p class="tour-cap-c"></p></div>
+            <div class="tour-nav"><a class="tour-zoom" href="assets/screens/owner-home-1600.webp" target="_blank" rel="noopener">Enlarge <svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a><button type="button" class="tour-prev" aria-label="Previous screen"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="tour-count"></span><button type="button" class="tour-next" aria-label="Next screen"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lender -->
+      <div class="tour-panel" id="panel-lender" role="tabpanel" aria-labelledby="tab-lender">
+        <div class="tour-side">
+          <p class="tour-kicker">What the construction lender sees</p>
+          <ol class="steps">
+            <li><button type="button" class="step is-on" aria-current="step" data-shot="lender-home" data-alt="The lender's page in the sample: two construction loans with amounts committed and drawn, a watch list and draw status"><span class="step-t">Their view</span><span class="step-h">The loans they fund, and nothing else</span><span class="step-c">Committed, drawn and still available on each loan, plus a watch list. Never your sub pricing or your margin.</span></button></li>
+            <li><button type="button" class="step" data-shot="lender-draws" data-alt="The lender's draws page in the sample: each draw request with where it stands, what is holding it up and the loan's draw history"><span class="step-t">Their question</span><span class="step-h">Where the draw sits, without a phone call</span><span class="step-c">Each request shows its stage and what is holding it. The package arrives complete: pay app, lien waivers, photos, schedule and permit status.</span></button></li>
+          </ol>
+        </div>
+        <div class="tour-main">
+          <figure class="console brackets">
+            <div class="console-bar"><span class="console-name"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>Lender sign-in <span class="dim">· Quarry Street Bank (fictional)</span></span><span class="tag-sample">Sample data</span></div>
+            <div class="console-screen"><img class="tour-img" src="assets/screens/lender-home-800.webp" srcset="assets/screens/lender-home-800.webp 800w, assets/screens/lender-home-1600.webp 1600w" sizes="(min-width: 1100px) 760px, 94vw" width="1600" height="1000" alt="The lender's page in the sample: two construction loans with amounts committed and drawn, a watch list and draw status" loading="lazy" decoding="async"></div>
+          </figure>
+          <div class="tour-cap" aria-live="polite">
+            <div class="tour-cap-text"><p class="tour-cap-h"></p><p class="tour-cap-c"></p></div>
+            <div class="tour-nav"><a class="tour-zoom" href="assets/screens/lender-home-1600.webp" target="_blank" rel="noopener">Enlarge <svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a><button type="button" class="tour-prev" aria-label="Previous screen"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="tour-count"></span><button type="button" class="tour-next" aria-label="Next screen"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub -->
+      <div class="tour-panel" id="panel-sub" role="tabpanel" aria-labelledby="tab-sub">
+        <div class="tour-side">
+          <p class="tour-kicker">What each subcontractor sees</p>
+          <ol class="steps">
+            <li><button type="button" class="step is-on" aria-current="step" data-shot="sub-home" data-alt="A subcontractor's page in the sample: next date on site, open punch items, inspections ahead and paperwork status for an electrical sub"><span class="step-t">Their view</span><span class="step-h">Their work, and what is in their way</span><span class="step-c">Next dates, punch items, inspections on their work and which paperwork is holding their payment. Subs use a page that is plainly about them.</span></button></li>
+            <li><button type="button" class="step" data-shot="sub-look" data-alt="A subcontractor's look-ahead in the sample: a three-week bar chart of their work and a list of dates, each with confirm and can't make it buttons"><span class="step-t">Their move</span><span class="step-h">Confirm Monday with one tap</span><span class="step-c">Every date has two buttons: Confirm, or Can't make it. The answer lands on your board. A sub never sees another sub's name or money.</span></button></li>
+          </ol>
+        </div>
+        <div class="tour-main">
+          <figure class="console brackets">
+            <div class="console-bar"><span class="console-name"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>Subcontractor sign-in <span class="dim">· Volt Line Electric (fictional)</span></span><span class="tag-sample">Sample data</span></div>
+            <div class="console-screen"><img class="tour-img" src="assets/screens/sub-home-800.webp" srcset="assets/screens/sub-home-800.webp 800w, assets/screens/sub-home-1600.webp 1600w" sizes="(min-width: 1100px) 760px, 94vw" width="1600" height="1000" alt="A subcontractor's page in the sample: next date on site, open punch items, inspections ahead and paperwork status for an electrical sub" loading="lazy" decoding="async"></div>
+          </figure>
+          <div class="tour-cap" aria-live="polite">
+            <div class="tour-cap-text"><p class="tour-cap-h"></p><p class="tour-cap-c"></p></div>
+            <div class="tour-nav"><a class="tour-zoom" href="assets/screens/sub-home-1600.webp" target="_blank" rel="noopener">Enlarge <svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a><button type="button" class="tour-prev" aria-label="Previous screen"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="tour-count"></span><button type="button" class="tour-next" aria-label="Next screen"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="open-sample reveal">
+      <div class="open-sample-text">
+        <h3>Now drive it yourself.</h3>
+        <p>The pictures above are the sample. This button opens the sample itself. No sign-up and no password. Pick any of the four sign-ins and press every button you like.</p>
+        <a class="btn btn-solid btn-lg" href="../samples/construction-command-center.html" data-link="demo" target="_blank" rel="noopener">Open the working sample <svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+        <p class="limits"><strong>Honest limits.</strong> The sample runs in your own browser and sends nothing to anyone. Its permit changes are prepared, not live, and its digest and voice follow fixed rules. In a live build the wording is drafted by AI and approved by a person, and what can be read automatically depends on each system and each permit office. We will tell you which is which.</p>
+      </div>
+      <div class="phones" aria-label="The sample at phone width">
+        <figure class="phone p1">
+          <div class="phone-in"><img src="assets/screens/phone-gc-overview-390.webp" srcset="assets/screens/phone-gc-overview-390.webp 390w, assets/screens/phone-gc-overview-780.webp 780w" sizes="220px" width="780" height="1688" alt="The builder's overview on a phone: active jobs, contract value, pending change orders and the morning brief" loading="lazy" decoding="async"></div>
+          <figcaption>The builder, from the truck</figcaption>
+        </figure>
+        <figure class="phone p2">
+          <div class="phone-in"><img src="assets/screens/phone-sub-home-390.webp" srcset="assets/screens/phone-sub-home-390.webp 390w, assets/screens/phone-sub-home-780.webp 780w" sizes="220px" width="780" height="1688" alt="A subcontractor's page on a phone: next date on site, punch items, inspections and paperwork" loading="lazy" decoding="async"></div>
+          <figcaption>A sub, on site</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT WE BUILD ============ -->
+<section class="sec sec-services" id="services" aria-labelledby="services-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>What we build</p>
+      <h2 id="services-h">Built around the tools you already use.</h2>
+      <p class="lede">We are not selling you another platform to log into and feed. We build one screen on top of what you already run, and make those tools more useful.</p>
+    </div>
+    <div class="cards4">
+      <article class="svc reveal">
+        <p class="num" aria-hidden="true">01</p>
+        <h3>Custom command centers</h3>
+        <p>One screen built around your projects, your operations and the reports you actually send. Yours, not a template with your logo on it.</p>
+      </article>
+      <article class="svc reveal">
+        <p class="num" aria-hidden="true">02</p>
+        <h3>AI-powered automation</h3>
+        <p>The morning digest, the weekly owner report, the draw checklist, the follow-up on an open RFI. Software drafts it. A person approves it. Nothing sends itself.</p>
+      </article>
+      <article class="svc reveal">
+        <p class="num" aria-hidden="true">03</p>
+        <h3>Project intelligence</h3>
+        <p>Budgets, schedules, change orders, RFIs, submittals and pay apps tied together, so a slipped date shows up next to the dollars it touches.</p>
+      </article>
+      <article class="svc reveal">
+        <p class="num" aria-hidden="true">04</p>
+        <h3>Systems integration</h3>
+        <p>We connect the software you already have so the same number is not typed three times. What can be connected depends on each tool, and we tell you before the build.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHO IT'S FOR ============ -->
+<section class="sec sec-who" id="who" aria-labelledby="who-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>Who it's for</p>
+      <h2 id="who-h">One set of job records. Three ways to need it.</h2>
+    </div>
+    <div class="roles">
+      <article class="role reveal">
+        <div class="role-photo"><img src="assets/photos/excavation-crew-600.webp" srcset="assets/photos/excavation-crew-600.webp 600w, assets/photos/excavation-crew-1000.webp 1000w" sizes="(min-width: 900px) 400px, 92vw" width="1000" height="646" alt="A crew in orange placing rebar for a slab at the bottom of a deep excavation held back by steel sheet piles" loading="lazy" decoding="async"></div>
+        <div class="role-body">
+          <h3>General contractors</h3>
+          <p class="role-lead">You run several jobs and a few dozen subs. The schedule lives in one place and the truth lives in your phone.</p>
+          <ul class="ticks">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Look-aheads that flag the conflict before the day</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>RFIs, submittals and change orders next to the work they hold up</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Subs confirm their own dates. You stop chasing.</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Pay apps and lien waivers tracked to the missing piece</li>
+          </ul>
+        </div>
+      </article>
+      <article class="role reveal">
+        <div class="role-photo"><img src="assets/photos/timber-framing-600.webp" srcset="assets/photos/timber-framing-600.webp 600w, assets/photos/timber-framing-1000.webp 1000w" sizes="(min-width: 900px) 400px, 92vw" width="1000" height="667" alt="Inside a timber-framed building under construction, sunlight falling through the roof trusses onto the studs" loading="lazy" decoding="async"></div>
+        <div class="role-body">
+          <h3>Developers</h3>
+          <p class="role-lead">You carry the loan, the permits and the questions from your partners. You need the whole portfolio, not one job's logins.</p>
+          <ul class="ticks">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Schedule, budget and draw status for every project on one page</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Permits and inspections across the jurisdictions you build in</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Draw packages that reach the lender complete</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>A weekly report drafted from the records, ready for you to approve</li>
+          </ul>
+        </div>
+      </article>
+      <article class="role reveal">
+        <div class="role-photo"><img src="assets/photos/steel-frame-600.webp" srcset="assets/photos/steel-frame-600.webp 600w, assets/photos/steel-frame-1000.webp 1000w" sizes="(min-width: 900px) 400px, 92vw" width="1000" height="730" alt="The steel frame of a mid-rise building going up, a crane boom reaching over the top floor" loading="lazy" decoding="async"></div>
+        <div class="role-body">
+          <h3>Owners</h3>
+          <p class="role-lead">You hired the builder. You still need to know where your project and your money stand without calling three people.</p>
+          <ul class="ticks">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Your projects only: status, milestones, photos</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Change orders waiting on you, with the dollar figure</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Where the pay application and the draw sit today</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>A short morning message when something needs you</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="sec sec-how light" id="how" aria-labelledby="how-h">
+  <div class="wrap how-grid">
+    <div class="how-copy">
+      <div class="sec-head reveal">
+        <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>How it works</p>
+        <h2 id="how-h">Four steps. You deal with the person who builds it.</h2>
+      </div>
+      <ol class="how-steps">
+        <li class="reveal"><span class="num" aria-hidden="true">01</span><div><h3>Walk through it</h3><p>Twenty minutes on a call. We click through the sample and you tell us how your jobs actually run.</p></div></li>
+        <li class="reveal"><span class="num" aria-hidden="true">02</span><div><h3>Map what you have</h3><p>We list what you already use: scheduling, accounting, project management, spreadsheets, permit portals. You pick what belongs on your one screen.</p></div></li>
+        <li class="reveal"><span class="num" aria-hidden="true">03</span><div><h3>Build it around your jobs</h3><p>We build your command center on top of those tools. You watch it take shape with your own jobs in it, not a slide deck.</p></div></li>
+        <li class="reveal"><span class="num" aria-hidden="true">04</span><div><h3>Run one job, then the rest</h3><p>Start with one job. Add the others when it has earned its place.</p></div></li>
+      </ol>
+    </div>
+    <figure class="how-photo reveal">
+      <img src="assets/photos/rebar-tying-600.webp" srcset="assets/photos/rebar-tying-600.webp 600w, assets/photos/rebar-tying-900.webp 900w" sizes="(min-width: 1000px) 460px, 92vw" width="900" height="600" alt="A worker in a yellow hard hat kneeling on a mat of rebar, tying bars by hand" loading="lazy" decoding="async">
+      <figcaption>Groundwork first. The screen comes after we know how your jobs run.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ YOUR NUMBERS ============ -->
+<section class="sec sec-math" id="math" aria-labelledby="math-h">
+  <picture class="sec-photo">
+    <img src="assets/photos/rebar-mat-900.webp" srcset="assets/photos/rebar-mat-900.webp 900w, assets/photos/rebar-mat-1600.webp 1600w" sizes="100vw" width="1600" height="1028" alt="A dense mat of rebar seen from above, with one worker walking across it" loading="lazy" decoding="async">
+  </picture>
+  <div class="sec-shade" aria-hidden="true"></div>
+  <div class="wrap math-grid">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>Your numbers, not ours</p>
+      <h2 id="math-h">What does chasing information cost you?</h2>
+      <p class="lede">Put in your own figures. The sum is done on this page, in your browser. Nothing is saved or sent.</p>
+    </div>
+    <form class="calc brackets reveal" id="calc" novalidate onsubmit="return false">
+      <div class="field">
+        <label for="c-people">People who chase updates <span>PMs, supers, office staff</span></label>
+        <input id="c-people" type="number" inputmode="numeric" min="0" step="1" placeholder="0" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="c-hours">Hours a week each one spends chasing <span>status calls, re-typing, hunting for the current version</span></label>
+        <input id="c-hours" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="c-rate">What an hour of their time costs you <span>in dollars, wages plus burden</span></label>
+        <input id="c-rate" type="number" inputmode="decimal" min="0" step="1" placeholder="0" autocomplete="off">
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <p class="calc-empty" id="calc-empty">Enter your three numbers.</p>
+        <div class="calc-res" id="calc-res" hidden>
+          <p><span class="num" id="calc-hrs">0</span><span class="calc-u">hours a year</span></p>
+          <p><span class="num" id="calc-usd">$0</span><span class="calc-u">a year</span></p>
+        </div>
+        <p class="calc-formula">people &times; hours a week &times; 50 working weeks &times; cost per hour</p>
+      </div>
+      <p class="calc-note">This is your arithmetic. We do not know your numbers, and we will not promise to hand all of those hours back. It shows the size of the problem. It is not a guarantee.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ WHO BUILDS IT ============ -->
+<section class="sec sec-about" id="about" hidden aria-labelledby="about-h">
+  <div class="wrap about-grid">
+    <figure class="about-photo reveal">
+      <img src="assets/photos/steel-welder-700.webp" srcset="assets/photos/steel-welder-700.webp 700w, assets/photos/steel-welder-1200.webp 1200w" sizes="(min-width: 1000px) 520px, 92vw" width="1200" height="800" alt="An ironworker welding at a steel column, sparks falling, the beams dark against a bright yellow sky" loading="lazy" decoding="async">
+    </figure>
+    <div class="about-copy">
+      <div class="sec-head reveal">
+        <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>Who builds it</p>
+        <h2 id="about-h">Founder-built. By a builder, not a software company.</h2>
+      </div>
+      <p class="reveal">ConstructionCommand is one person. The founder comes from real estate development and construction, not from software, and builds every command center himself. You will not be handed to a sales team or an account manager. There isn't one.</p>
+      <p class="reveal">There are no client logos on this page because there are no clients yet. That is why the working sample is here. Judge the work, not the pitch.</p>
+
+      <div class="founder reveal" id="founder">
+        <div class="founder-slot" id="founder-slot">
+          <div class="founder-ph" aria-hidden="true"><svg class="ic"><use href="#i-cross"/></svg><span>Photo</span></div>
+          <div>
+            <p class="slot-tag">Founder's note: placeholder</p>
+            <p class="slot-text">The founder's own two sentences and photo go here. They have not been written yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section class="sec sec-faq light" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-grid">
+    <div class="sec-head reveal">
+      <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>Questions</p>
+      <h2 id="faq-h">Straight answers.</h2>
+      <p class="lede">The things a builder asks in the first five minutes.</p>
+    </div>
+    <div class="faq">
+      <details class="reveal" open>
+        <summary><h3>Do I have to replace Procore, or whatever I use now?</h3><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>No. Nothing gets replaced and nothing gets migrated. A command center is built around the tools you already run: your project management software, your accounting, your schedule, your spreadsheets. It puts what matters from each on one screen.</p><p>What can be connected automatically depends on each tool. We find that out with you at the start and tell you plainly before anything is built.</p></div>
+      </details>
+      <details class="reveal">
+        <summary><h3>Who owns the data?</h3><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>You do. It is your project data, from your systems. Where it is hosted and who can sign in are agreed with you before the build and written down.</p></div>
+      </details>
+      <details class="reveal">
+        <summary><h3>How long does it take?</h3><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>It depends on how many systems and jobs go into it, so we will not quote a number here that we cannot stand behind. After the walkthrough you get a scope and a timeline in writing. The way we start is one job on one screen, then the rest.</p></div>
+      </details>
+      <details class="reveal">
+        <summary><h3>What does it cost?</h3><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>There is no price list, because every command center is built for one company. After the walkthrough you get a scope and a price in writing before any work starts. The walkthrough costs nothing.</p><p>Some parts of a live build carry their own running costs, such as hosting and paid AI services. Those are named up front, not discovered later.</p></div>
+      </details>
+      <details class="reveal">
+        <summary><h3>Is the AI making decisions on my jobs?</h3><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>No. It prepares: the digest, the report, the draw checklist, the follow-up email. A person reads it and approves it. Nothing goes to an owner, a lender, a sub or a permit office on its own.</p></div>
+      </details>
+      <details class="reveal">
+        <summary><h3>Will my owner, lender and subs see everything?</h3><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>No. Each sign-in sees its own slice. An owner sees their projects, never your costs or margin. A lender sees the loans it funds. A sub sees its own dates, punch items and paperwork, never another sub's name or money.</p><p>In the sample that filtering happens in the browser, which is fine for a demonstration. A live build enforces it on the server.</p></div>
+      </details>
+      <details class="reveal">
+        <summary><h3>Is the builder in the sample a real company?</h3><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>No. Northline Builders, its owner, its lender and its subs are fictional, and every job, person and dollar figure is made up. The one real thing is the site map: parcel outlines, zoning and lot sizes come from public records, with owner names left out.</p></div>
+      </details>
+      <details class="reveal">
+        <summary><h3>Who are your clients?</h3><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>None yet. ConstructionCommand is new, and we would rather say so than borrow someone else's logo. What we can show you is a working sample and twenty minutes of honest answers.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING CALL TO ACTION + CONTACT ============ -->
+<section class="closing" id="contact" aria-labelledby="closing-h">
+  <div class="hazard-bar" aria-hidden="true"></div>
+  <picture class="sec-photo">
+    <img src="assets/photos/cranes-dusk-1000.webp" srcset="assets/photos/cranes-dusk-1000.webp 1000w, assets/photos/cranes-dusk-2000.webp 2000w" sizes="100vw" width="2000" height="1248" alt="Three tower cranes above a building under construction, dark against a pink and grey sky at dusk" loading="lazy" decoding="async">
+  </picture>
+  <div class="closing-shade" aria-hidden="true"></div>
+  <div class="wrap closing-in">
+    <div class="closing-copy">
+      <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg>The next step</p>
+      <h2 id="closing-h">See your own jobs in a command center.</h2>
+      <p class="lede">A 20-minute walkthrough. One call, the sample on screen, your questions. No slides.</p>
+      <div class="cta-row">
+        <a class="btn btn-solid btn-lg" href="#contact-card" data-link="booking">Book a 20-minute walkthrough <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-line btn-lg" href="../samples/construction-command-center.html" data-link="demo" target="_blank" rel="noopener">Open the working sample <svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+      </div>
+    </div>
+    <aside class="contact-card brackets" id="contact-card" tabindex="-1" aria-labelledby="contact-h">
+      <h3 id="contact-h">Contact</h3>
+      <div id="contact-body">
+        <p class="contact-pending">Contact details are being set up. A booking link and an email address will be listed here shortly.</p>
+        <p class="contact-pending-2">Until then, the working sample is open. Click through it any time.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <img src="assets/brand/logo-stacked-280.webp" srcset="assets/brand/logo-stacked-280.webp 1x, assets/brand/logo-stacked-560.webp 2x" width="280" height="224" alt="Construction Command AI" loading="lazy" decoding="async">
+      <p class="tagline">Build smart. Stay in command.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="#sample">The sample</a>
+      <a href="#services">What we build</a>
+      <a href="#who">Who it's for</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">Questions</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="foot-side">
+      <p class="foot-what">AI-powered command centers for general contractors, developers and owners.</p>
+      <div class="social">
+        <a href="#contact-card" data-link="instagram" aria-label="ConstructionCommand on Instagram"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+        <a href="#contact-card" data-link="linkedin" aria-label="ConstructionCommand on LinkedIn"><svg class="ic" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-base">
+    <p>&copy; <span id="year">2026</span> ConstructionCommand. The working sample shows a fictional builder and made-up job data.</p>
+    <details class="credits">
+      <summary>Photo credits</summary>
+      <p>Job-site photographs are from Unsplash, used under the Unsplash License. Thank you to the photographers:
+        <a href="https://unsplash.com/photos/5AmT_FPF5Jo" target="_blank" rel="noopener">Feng Sun</a>,
+        <a href="https://unsplash.com/photos/7bzbyafVTYg" target="_blank" rel="noopener">Ricardo Gomez Angel</a>
+        (<a href="https://unsplash.com/photos/HXBP4Nud8PQ" target="_blank" rel="noopener">2</a>,
+        <a href="https://unsplash.com/photos/jYNvXKTUYvs" target="_blank" rel="noopener">3</a>),
+        <a href="https://unsplash.com/photos/4xLxkDeiJC0" target="_blank" rel="noopener">Fons Heijnsbroek</a>,
+        <a href="https://unsplash.com/photos/dUYELbt-H-E" target="_blank" rel="noopener">Troy Mortier</a>,
+        <a href="https://unsplash.com/photos/wDdJ4M3_VLk" target="_blank" rel="noopener">Seyed Amir Mohammad Tabatabaee</a>,
+        <a href="https://unsplash.com/photos/Hlhc8gQUW6I" target="_blank" rel="noopener">Jason Richard</a> and
+        <a href="https://unsplash.com/photos/a7xke_rxZRs" target="_blank" rel="noopener">Tye Doring</a>.
+        Fonts: Montserrat, Inter and Big Shoulders Stencil, under the SIL Open Font License.</p>
+    </details>
+  </div>
+</footer>
+
+<!-- ============ STICKY CALL TO ACTION (phones and tablets) ============ -->
+<div class="sticky-cta" id="sticky-cta" hidden>
+  <a class="btn btn-solid" href="#contact-card" data-link="booking">Book a 20-minute walkthrough</a>
+  <a class="btn btn-line" href="../samples/construction-command-center.html" data-link="demo" target="_blank" rel="noopener" aria-label="Open the working sample">Sample <svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+</div>
+
+<script src="js/site-config.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
