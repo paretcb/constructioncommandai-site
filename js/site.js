@@ -1,4 +1,4 @@
-/* ConstructionCommand website behaviour. Plain JavaScript, no libraries, no requests to any other site.
+/* Construction Command AI website behaviour. Plain JavaScript, no libraries, no requests to any other site.
    Contact details live in site-config.js, not here. */
 (function () {
   "use strict";
@@ -80,7 +80,7 @@
     var q = document.createElement("blockquote");
     q.textContent = lines;
     var who = document.createElement("cite");
-    who.textContent = (val("founderName") ? val("founderName") + ", " : "") + "founder, ConstructionCommand";
+    who.textContent = (val("founderName") ? val("founderName") + ", " : "") + "founder, Construction Command AI";
     q.appendChild(who);
     cardEl.appendChild(q);
     slot.parentNode.replaceChild(cardEl, slot);

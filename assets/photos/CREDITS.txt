@@ -34,5 +34,5 @@ These sit in `website\_build\raw-photos\` only. They are not part of the site an
 ## Not photographs
 
 - The screens in `assets\screens\` are our own screenshots of the working sample. No one else's picture is in them.
-- The logo files in `assets\brand\` are copies of the ConstructionCommand brand files.
+- The logo files in `assets\brand\` are copies of the Construction Command AI brand files.
 - Fonts in `assets\fonts\` (Montserrat, Inter, Big Shoulders Stencil) are under the SIL Open Font License; the licence text for each sits beside it in that folder.

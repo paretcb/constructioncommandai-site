@@ -1,4 +1,4 @@
-/* ConstructionCommand website
+/* Construction Command AI website
    Brand colours only: Graphite #101820, Safety orange #FF6B35, Steel #64748B, Concrete #F5F5F0.
    Everything else below is a lighter or darker step of one of those four.
    Fonts are open-licence and served from assets/fonts (licence texts sit beside them). */
@@ -478,7 +478,7 @@ html:not(.js) .tour-cap { display: none; }
 .contact-pending-2 { margin-top: 12px; color: var(--steel-light); font-size: .95rem; }
 .contact-list { display: grid; gap: 14px; }
 .contact-list .btn { width: 100%; }
-.contact-email { display: block; font-size: 1.08rem; font-weight: 600; color: var(--concrete); text-underline-offset: 4px; text-decoration-color: var(--orange); overflow-wrap: anywhere; padding: 8px 0; }
+.contact-email { display: block; font-size: 1.08rem; font-weight: 600; color: var(--concrete); text-underline-offset: 4px; text-decoration-color: var(--orange); overflow-wrap: anywhere; padding: 8px 0; min-height: 44px; }
 .contact-label { font-family: var(--head); font-weight: 700; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--steel-light); }
 @media (min-width: 701px) and (max-width: 1020px) { .closing-shade { background: linear-gradient(180deg, rgba(12, 19, 26, 0) 0%, rgba(12, 19, 26, .1) 78%, var(--ink) 100%), linear-gradient(90deg, rgba(12, 19, 26, .96) 0%, rgba(12, 19, 26, .9) 55%, rgba(12, 19, 26, .6) 100%); } }
 @media (max-width: 700px) { .closing-in { grid-template-columns: 1fr; } .closing .btn-lg { width: 100%; } .closing-shade { background: linear-gradient(180deg, rgba(12, 19, 26, .82) 0%, rgba(12, 19, 26, .86) 70%, var(--ink) 100%); } }
