@@ -435,17 +435,18 @@ footer.f{padding:16px;color:var(--mute);font-size:11px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.rail,.top{display:none}.frame{break-inside:avoid;box-shadow:none}}
 /* 2026-12-07 quick fixes: skip link, 24px minimum tap targets, shorter Sample banner on phones */
-.skip{position:absolute;left:-9999px;top:8px;z-index:1000;padding:10px 14px;background:var(--ac);color:#000;font-weight:600}
-.skip:focus{left:8px}
+.skiplink{position:absolute;left:-9999px;top:8px;z-index:1000;padding:10px 14px;background:var(--ac);color:#000;font-weight:600}
+.skiplink:focus{left:8px}
 #view:focus{outline:none}
 .btn.sm,a.chip{min-height:24px}
 .glink{padding-block:3px}
 .railnote a,.f a{display:inline-block;padding-block:5px}
+td>a:not([class]),.r>a{display:inline-block;padding-block:4px}
 @media(max-width:600px){.sample .smore{display:none}}
 </style>
 </head>
 <body>
-<a class="skip" href="#" onclick="event.preventDefault();var v=document.getElementById('view');v.tabIndex=-1;v.focus();">Skip to content</a>
+<a class="skiplink" href="#" onclick="event.preventDefault();var v=document.getElementById('view');v.tabIndex=-1;v.focus();">Skip to content</a>
 <div class="shell">
   <aside class="rail">
     <a class="brand" href="#home" aria-label="Construction Command AI home">
