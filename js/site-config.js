@@ -9,7 +9,7 @@
 window.SITE_CONFIG = {
 
   // Link to your booking page for the 20-minute walkthrough (for example a calendar booking link).
-  bookingUrl: "",
+  bookingUrl: "https://calendar.app.google/BSVip4kq21b1kb96A",
 
   // The business email address. Shown in the Contact section as a normal email link.
   contactEmail: "info@constructioncommandai.com",
