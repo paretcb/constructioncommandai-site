@@ -443,6 +443,28 @@ footer.f{padding:16px;color:var(--mute);font-size:11px;text-align:center}
 .railnote a,.f a{display:inline-block;padding-block:5px}
 td>a:not([class]),.r>a{display:inline-block;padding-block:4px}
 @media(max-width:600px){.sample .smore{display:none}}
+/* 2026-12-08: Drop a document (sample) and sub change orders */
+.dfb{display:flex;flex-direction:column;gap:10px}
+.dfb p{margin:0}
+.dropz{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:84px;padding:14px;border:1px dashed var(--line2);color:var(--dim);font-size:13px;cursor:pointer}
+.dropz b{color:var(--fg)}
+.dropz input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dropz.over,.dropz:hover{border-color:var(--ac);background:var(--ac-bg)}
+.dropz:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+.dsamp{display:flex;flex-wrap:wrap;gap:6px}
+.dnote,.dflash{font-size:13px;padding:8px 10px;border:1px solid var(--line2);background:var(--p2)}
+.dflash{border-color:var(--ok)}
+.ddoc{width:min(660px,calc(100vw - 24px))}
+.paper{background:#f6f3ea;color:#1d2126;padding:10px 12px;border:1px solid var(--line2)}
+.paper table{width:100%;border-collapse:collapse;font:500 13px/1.45 var(--f-s)}
+.paper td{padding:4px 6px;border-bottom:1px solid #dcd6c8;vertical-align:top}
+.paper td:first-child{width:36%;color:#59606b}
+.paper tr.hl td:last-child{background:#ffe6d3;box-shadow:inset 3px 0 0 #e8600f}
+.dread{font-size:13px;color:var(--dim)}
+.dsteps h4{margin:8px 0 4px;font:700 11px var(--f-d);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.dsteps p{margin:0}
+.dsteps ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+@media(max-width:600px){.paper td:first-child{width:42%}}
 </style>
 </head>
 <body>
@@ -620,6 +642,20 @@ const COS = [
 {const m=store.get("ccc-dp",{});VENDORS.forEach(v=>{if(v.waiver&&m[v.waiver])v.waiver="";});}
 {const m=store.get("ccc-co",{});COS.forEach(c=>{if(m[c.id])c.status=m[c.id];});
  if(COS.find(c=>c.id==="CO-03").status!=="Pending"){const p=PROJECTS.find(x=>x.id==="p3");p.why=p.why.replace("unsuitable soils change order pending, ","");}}   /* once the owner decides CO-03 the status line stops calling it pending */
+/* sub change orders: a sub's own priced change. ownerCo = the owner change order it passes through to ("" = the builder's own cost, or a back-charge); app = the sub pay application it bills on */
+const SUBCOS = [
+ {id:"SCO-03",v:"v1",p:"p3",desc:"Over-excavate unsuitable soils at the building pads and replace with compacted stone",amt:31000,status:"Sent for signature",off:-8,ownerCo:"CO-03",app:3},
+ {id:"SCO-04",v:"v3",p:"p1",desc:"Steel price escalation, east bay members",amt:41800,status:"Signed",off:-15,ownerCo:"CO-08",app:4},
+ {id:"SCO-05",v:"v6",p:"p2",desc:"Twelve added data drops",amt:9600,status:"Signed",off:-19,ownerCo:"CO-05",app:5},
+ {id:"SCO-06",v:"v8",p:"p1",desc:"Move the rooftop unit curb clear of the new loading dock door",amt:6400,status:"Approved",off:-6,ownerCo:"CO-07",app:4},
+ {id:"SCO-07",v:"v9",p:"p2",desc:"Patch and refinish corridor walls after the plumbing reroute",amt:3900,status:"Requested",off:-2,ownerCo:"",app:6},
+ {id:"SCO-08",v:"v4",p:"p6",desc:"Back-charge: re-frame two window openings to the drawings",amt:-2800,status:"Signed",off:-11,ownerCo:"",app:2},
+ {id:"SCO-09",v:"v7",p:"p6",desc:"Upsize the water service",amt:5200,status:"Rejected",off:-17,ownerCo:"",app:null,note:"Already in the base scope of the subcontract"},
+ {id:"SCO-10",v:"v2",p:"p9",desc:"Thicken the slab at the moved transformer pad",amt:7400,status:"Requested",off:-3,ownerCo:"CO-12",app:3}
+];
+{const m=store.get("ccc-sco",{});SUBCOS.forEach(c=>{if(m[c.id])c.status=m[c.id];});}
+/* documents applied in "Drop a document" (sample) change the records they were read into */
+{const m=store.get("ccc-docs",{}),vf=id=>VENDORS.find(v=>v.id===id);if(m["coi-v4"])vf("v4").coi=364;if(m["lw-v2"])vf("v2").waiver="";if(m["lw-v6"])vf("v6").waiver="";}
 const PAYAPPS = [
  {p:"p1",no:6,amt:612000,status:"Submitted",off:-3,exp:27},
  {p:"p2",no:5,amt:245000,status:"Approved",off:-1,exp:14},
@@ -985,6 +1021,7 @@ function vJob(id){
     ${frame("Daily log",lg.length?`<div class="log">${lg.map(l=>`<div><b>${fd(l.off)} · ${esc(who(l.by))} · AI summary of field texts & photos</b>${esc(l.t)}</div>`).join("")}</div>`:`<div class="fb"><div class="empty">No log entries this week.</div></div>`)}
     ${frame("Automation on this job",(()=>{const oq=openQ().filter(q=>q.p===id),lg2=actLog().filter(e=>e.p===id).slice(0,6);return `<div class="log">${oq.length?`<div><b>WAITING FOR APPROVAL</b>${oq.map(q=>`<a href="#approvals">${esc(q.title)}</a>`).join("<br>")}</div>`:""}${lg2.map(e=>`<div><b>${fd(e.off)} · ${tm(e.m)} · ${esc(e.chan)} · ${esc(e.by)}</b>${esc(e.t)}${e.to?` <span class="mute">→ ${esc(e.to)}</span>`:""}</div>`).join("")||(oq.length?"":`<div class="mute">Nothing sent for this job yet.</div>`)}</div>`;})(),`<a href="#log">Activity log →</a>`)}
     ${frame("Document checklist",`<div class="tw"><table><tbody>${docs.map(([n,s])=>`<tr><td>${n}</td><td>${s===true?chip("On file","ok"):chip(typeof s==="string"?s:"Missing",/Not due|In progress|Issued/.test(s)?"":"warn")}</td></tr>`).join("")}</tbody></table></div>`)}
+    ${docDrop("job",id)}
     ${frame("Open items",its.length?`<div class="items">${its.map(itemRow).join("")}</div>`:`<div class="fb"><div class="empty">No open items.</div></div>`,`<a href="#items">All items →</a>`)}
   </div></div>`;
 }
@@ -1012,7 +1049,8 @@ function vSchedule(){
   ${frame("3-week lookahead",lookTable(LOOK),`<a href="#trades">Change dates and see conflicts on Sub schedules →</a>`)}`;
 }
 let vSort={k:"coi",d:1}, vFilter={trade:"",issues:false};
-function vVendors(){
+function vVendors(){return vVendors0()+docDrop("vendors");}
+function vVendors0(){
   const trades=[...new Set(VENDORS.map(v=>v.trade))].sort();
   let list=VENDORS.filter(v=>(!vFilter.trade||v.trade===vFilter.trade)&&(!vFilter.issues||coiState(v)!=="ok"||!v.w9||v.waiver));
   const key={name:v=>v.name,trade:v=>v.trade,coi:v=>v.coi,po:v=>v.po,ontime:v=>v.ontime,rating:v=>v.rating,jobs:v=>v.jobs.length}[vSort.k];
@@ -1173,7 +1211,7 @@ const SUBPAY=[
  {v:"v3",p:"p1",no:4,amt:186400,bill:.65,rep:.62},
  {v:"v8",p:"p1",no:3,amt:88000,bill:.40,rep:.28},
  {v:"v2",p:"p3",no:2,amt:92000,bill:.30,rep:.30},
- {v:"v1",p:"p3",no:3,amt:124000,bill:.55,rep:.54,extra:31000,co:"CO-03"},
+ {v:"v1",p:"p3",no:3,amt:124000,bill:.55,rep:.54},
  {v:"v6",p:"p2",no:5,amt:64500,bill:.80,rep:.80},
  {v:"v6",p:"p7",no:4,amt:71200,bill:.58,rep:.60},
  {v:"v9",p:"p2",no:5,amt:58300,bill:.82,rep:.80},
@@ -1183,6 +1221,37 @@ const SUBPAY=[
  {v:"v5",p:"p7",no:3,amt:46900,bill:.70,rep:.70},
  {v:"v13",p:"p2",no:4,amt:22100,bill:.90,rep:.90}
 ];
+if(store.get("ccc-docs",{})["pa-v12"]) SUBPAY.push({v:"v12",p:"p9",no:2,amt:62300,bill:.48,rep:.35});   /* added by the sample pay application in "Drop a document" */
+/* ---- sub change orders ---- */
+const scoOv=()=>store.get("ccc-sco",{});
+const scoOpen=()=>SUBCOS.filter(c=>c.amt>0&&/Requested|Approved|Sent/.test(c.status));
+const SCO_NEXT={"Requested":["Approved","Approve"],"Approved":["Sent for signature","Send for signature"],"Sent for signature":["Signed","Mark signed"]};
+const scoChip=c=>chip(c.status,c.status==="Signed"?"ok":c.status==="Sent for signature"?"warn":c.status==="Approved"?"accent":"");
+const ownerCoOf=c=>COS.find(o=>o.id===c.ownerCo);
+function scoBill(c){
+  if(c.status==="Rejected") return `<span class="mute small">Not billed</span>`;
+  const row=SUBPAY.find(s=>s.v===c.v&&s.p===c.p), cur=row&&row.no===c.app;
+  if(!cur) return `<span class="small">Next pay app (#${c.app})</span>`;
+  if(c.amt<0) return `<span class="small">${c.status==="Signed"?"Taken off":"Will come off"} pay app #${c.app}</span>`;
+  return c.status==="Signed"?`<span class="small">In this week's pay app #${c.app}</span>`:`<span class="small wb">Held from pay app #${c.app} until signed</span>`;
+}
+function scoPass(c){
+  const o=ownerCoOf(c);
+  if(c.amt<0) return `<span class="small">Back-charge to the sub</span>`;
+  if(!o) return `<span class="small">Builder's own cost</span>`;
+  const carry=c.status==="Signed"&&o.status!=="Approved";
+  return `<span class="num">${o.id}</span> ${chip(o.status==="Approved"?"Owner approved":o.status==="Declined"?"Owner declined":"Owner pending",o.status==="Approved"?"ok":o.status==="Declined"?"bad":"warn")}${carry?`<div class="small wb">You carry ${$$(c.amt)} until the owner approves ${o.id}</div>`:""}`;
+}
+function scoFrame(){
+  const ov=scoOv(), list=[...SUBCOS].sort((a,b)=>a.p.localeCompare(b.p)||a.id.localeCompare(b.id)), open=scoOpen();
+  return frame("Sub change orders",`<div class="tw"><table><thead><tr><th>Sub</th><th>Job</th><th>CO</th><th>What changed</th><th class="n">Amount</th><th>Status</th><th>Passes through to</th><th>Pay app</th><th></th></tr></thead><tbody>${list.map(c=>{const nx=SCO_NEXT[c.status];return `<tr><td><b>${esc(V[c.v].name)}</b><div class="mute small">${esc(V[c.v].trade)}</div></td><td>${P[c.p].key}</td><td class="num">${c.id}</td><td>${esc(c.desc)}<div class="mute small">Priced ${fd(c.off)}${c.note?" · "+esc(c.note):""}</div></td><td class="n ${c.amt<0?"neg":""}">${$$(c.amt)}</td><td>${scoChip(c)}</td><td>${scoPass(c)}</td><td>${scoBill(c)}</td><td><div class="chips">${nx?`<button class="btn sm" type="button" data-sco="${c.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}${ov[c.id]?`<button class="btn sm" type="button" data-sco="${c.id}" data-s="">Undo</button>`:""}</div></td></tr>`;}).join("")}</tbody></table></div><div class="mapnote">A sub's extra work is paid only once its change order is signed. Where it passes through to the owner, the owner's change order sits beside it, so you can see where you are carrying the cost. In this sample the buttons are saved in this browser only.</div>`,chip(`${open.length} open · ${$$(sum(open,c=>c.amt))}`,open.length?"warn":"ok"));
+}
+function scoSub(v){
+  const list=SUBCOS.filter(c=>c.v===v.id), ov=scoOv();
+  return frame("Your change orders",list.length?`<div class="tw"><table><thead><tr><th>Change order</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody>${list.map(c=>`<tr><td><b class="num">${c.id}</b> ${esc(c.desc)}<div class="mute small">${esc(P[c.p].name)}${c.note?" · "+esc(c.note):""}</div></td><td class="n ${c.amt<0?"neg":""}">${$$(c.amt)}</td><td><div class="chips" style="flex-direction:column;align-items:flex-start">${scoChip(c)}${c.status==="Sent for signature"?`<button class="btn sm on" type="button" data-sco="${c.id}" data-s="Signed">Sign</button>`:ov[c.id]?`<button class="btn sm" type="button" data-sco="${c.id}" data-s="">Undo</button>`:""}</div><div>${scoBill(c)}</div></td></tr>`).join("")}</tbody></table></div><div class="mapnote">Extra work is paid once its change order is signed by both sides. In this sample, signing is saved in this browser only.</div>`:`<div class="fb"><div class="empty">No change orders on your work.</div></div>`);
+}
+/* owner and lender see which trades' pricing backs a change order, never the sub's price (a builder cost) */
+const scoOwner=c=>{const l=SUBCOS.filter(x=>x.ownerCo===c.id&&x.status!=="Rejected");return l.length?`<div class="mute small">Sub pricing behind it: ${l.map(x=>`${esc(V[x.v].trade)} (${x.status==="Signed"?"signed":"not signed yet"})`).join(", ")}</div>`:"";};
 function payRows(){
   return SUBPAY.map(s=>{
     const ven=V[s.v], holds=[];
@@ -1191,9 +1260,9 @@ function payRows(){
     if(ven.waiver===s.p) holds.push("Lien waiver for the last payment not received");
     if(s.bill-s.rep>.05) holds.push(`Billed ${pctf(s.bill)} complete; superintendent reports ${pctf(s.rep)}`);
     if(bankFrozen(s.v)) holds.push("Bank change request not verified by call-back");
-    const extra=s.extra&&(COS.find(c=>c.id===s.co)||{}).status!=="Approved"?s.extra:0;   /* an extra is held only until its change order is approved */
-    const base=s.amt-extra, ok=!holds.length;
-    return {...s,extra,ven,holds,ok,ret:ok?base*SUBRET:0,net:ok?base*(1-SUBRET):0};
+    const sc=SUBCOS.filter(c=>c.v===s.v&&c.p===s.p&&c.app===s.no&&c.status!=="Rejected"), heldC=sc.filter(c=>c.amt>0&&c.status!=="Signed"), extra=sum(heldC,c=>c.amt), bc=sum(sc.filter(c=>c.amt<0&&c.status==="Signed"),c=>c.amt), carry=sc.filter(c=>c.amt>0&&c.status==="Signed"&&ownerCoOf(c)&&ownerCoOf(c).status!=="Approved");   /* an extra is held only until its change order is approved */
+    const base=s.amt-extra+bc, ok=!holds.length;   /* an extra is held until its sub change order is signed; a signed back-charge comes off */
+    return {...s,extra,co:heldC.map(c=>c.id).join(", "),carry,bc,ven,holds,ok,ret:ok?base*SUBRET:0,net:ok?base*(1-SUBRET):0};
   });
 }
 const getBatch=()=>store.get("ccc-batch",{});
@@ -1328,6 +1397,8 @@ function queue(){
     title:"Reply to neighbor complaint: Oak Hollow",
     why:`Called ${dw(CD)} at 8:03 AM and sent 2 photos. The call was logged and a same-day reply was promised.`,
     body:`This is Priya with ${COMPANY}. Thank you for letting us know about the mud on the road. A street sweeper is booked for ${dw(BD0)} morning and we are adding stone at the construction entrance. If it happens again, please call me directly.`});
+
+  if(coiState(V.v4)!=="bad"){const i=Q.findIndex(q=>q.id==="coi-v4");if(i>=0)Q.splice(i,1);}
   return Q;
 }
 const openQ=()=>{const s=qState();return queue().filter(q=>!(s[q.id]||{}).s);};
@@ -1383,8 +1454,10 @@ function vPay(){
   const need2=big.length>0, released=b.office&&(!need2||b.owner);
   const act=a=>{const pa=PAYAPPS.indexOf(a)>=0&&a;if(a.status==="Draft")return "Drafted from the schedule of values. Blocked until the missing lien waiver arrives.";if(a.status==="Held")return "Tied to the punch list (41 of 58 closed). Reminder goes when it closes.";if(a.status==="Paid")return "Paid. Unconditional waivers requested from the subs on that application.";if(a.exp<0)return "Reminder drafted and waiting for the Principal.";if(a.status==="Approved")return "Approved by the owner. Watching for the payment.";return "First reminder is set for 5 days after the expected date.";};
   return `<div class="ph"><div><h1>Sub payments</h1><p>The AI reads each sub's pay application, checks it against the subcontract and what the superintendent reported, and holds anything with missing paperwork. It prepares the batch. It cannot release money: a named person does that in your own bill-pay system.</p></div><span class="stamp">THIS WEEK'S BATCH</span></div>
-  ${stats([["Pay apps received",R.length,$$(sum(R,r=>r.amt))+" billed"],["Cleared to pay",ok.length,$$(tot)+" net"],["Held",held.length,$$(sum(held,r=>r.amt))+" billed"],["Retainage withheld",$$(sum(ok,r=>r.ret)),pctf(SUBRET)+" per subcontract"],["Extras held",$$(sum(ok,r=>r.extra||0)),"change order not signed"],["Approvals needed",need2?2:1,need2?`a payment is over ${$M(PAYLIMIT)}`:"Office / AP"]])}
-  ${frame("Sub pay applications",`<div class="tw"><table><thead><tr><th>Sub</th><th>Job</th><th class="n">App #</th><th class="n">Billed</th><th class="n">Billed vs. field</th><th>Checks</th><th class="n">Retainage</th><th class="n">Pay now</th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.ven.name)}</b><div class="mute small">${esc(r.ven.trade)}</div></td><td>${P[r.p].key}</td><td class="n">${r.no}</td><td class="n">${$$(r.amt)}</td><td class="n ${r.bill-r.rep>.05?"neg":""}">${pctf(r.bill)} / ${pctf(r.rep)}</td><td><div class="chips" style="flex-direction:column;align-items:flex-start">${r.holds.map(h=>chip("Hold: "+h,"bad")).join("")||chip("All checks passed","ok")}${r.ok&&r.extra?chip(`${$$(r.extra)} extra held: ${r.co} not signed`,"warn"):""}</div></td><td class="n">${r.ok?$$(r.ret):"—"}</td><td class="n"><b>${r.ok?$$(r.net):"—"}</b></td></tr>`).join("")}<tr class="tot"><td colspan="3">Batch total</td><td class="n">${$$(sum(R,r=>r.amt))}</td><td colspan="2"></td><td class="n">${$$(sum(ok,r=>r.ret))}</td><td class="n">${$$(tot)}</td></tr></tbody></table></div><div class="mapnote">Checks on every payment: insurance current, W-9 on file, lien waiver for the previous payment received, billed percent within 5 points of the field report, extras backed by a signed change order, bank details unchanged.</div>`)}
+  ${stats([["Pay apps received",R.length,$$(sum(R,r=>r.amt))+" billed"],["Cleared to pay",ok.length,$$(tot)+" net"],["Held",held.length,$$(sum(held,r=>r.amt))+" billed"],["Retainage withheld",$$(sum(ok,r=>r.ret)),pctf(SUBRET)+" per subcontract"],["Extras held",$$(sum(ok,r=>r.extra||0)),"sub change order not signed"],["Sub change orders",scoOpen().length,$$(sum(scoOpen(),c=>c.amt))+" not yet signed"],["Approvals needed",need2?2:1,need2?`a payment is over ${$M(PAYLIMIT)}`:"Office / AP"]])}
+  ${frame("Sub pay applications",`<div class="tw"><table><thead><tr><th>Sub</th><th>Job</th><th class="n">App #</th><th class="n">Billed</th><th class="n">Billed vs. field</th><th>Checks</th><th class="n">Retainage</th><th class="n">Pay now</th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.ven.name)}</b><div class="mute small">${esc(r.ven.trade)}</div></td><td>${P[r.p].key}</td><td class="n">${r.no}</td><td class="n">${$$(r.amt)}</td><td class="n ${r.bill-r.rep>.05?"neg":""}">${pctf(r.bill)} / ${pctf(r.rep)}</td><td><div class="chips" style="flex-direction:column;align-items:flex-start">${r.holds.map(h=>chip("Hold: "+h,"bad")).join("")||chip("All checks passed","ok")}${r.ok&&r.extra?chip(`${$$(r.extra)} extra held: ${r.co} not signed`,"warn"):""}${r.ok&&r.carry.length?chip(`Carrying ${$$(sum(r.carry,c=>c.amt))}: owner ${r.carry.map(c=>c.ownerCo).join(", ")} pending`,"warn"):""}</div></td><td class="n">${r.ok?$$(r.ret):"—"}</td><td class="n"><b>${r.ok?$$(r.net):"—"}</b></td></tr>`).join("")}<tr class="tot"><td colspan="3">Batch total</td><td class="n">${$$(sum(R,r=>r.amt))}</td><td colspan="2"></td><td class="n">${$$(sum(ok,r=>r.ret))}</td><td class="n">${$$(tot)}</td></tr></tbody></table></div><div class="mapnote">Checks on every payment: insurance current, W-9 on file, lien waiver for the previous payment received, billed percent within 5 points of the field report, extras backed by a signed change order, bank details unchanged.</div>`)}
+  ${scoFrame()}
+  ${docDrop("pay")}
   <div class="split">
   ${frame("Payment batch",`<div class="fb" style="display:flex;flex-direction:column;gap:10px"><dl class="kv"><dt>Payments</dt><dd class="num">${ok.length} subs · ${$$(tot)}</dd><dt>Prepared in</dt><dd>QuickBooks bill pay (your account)</dd><dt>First approval</dt><dd>${b.office?chip("Office / AP approved","ok"):chip("Waiting for Office / AP","warn")}</dd>${need2?`<dt>Second approval</dt><dd>${b.owner?chip("Principal approved","ok"):chip("Waiting for the Principal","warn")} <span class="small dim">${big.length} payment${big.length===1?"":"s"} over ${$$(PAYLIMIT)}: ${big.map(r=>esc(r.ven.name)).join(", ")}</span></dd>`:""}<dt>Status</dt><dd>${released?chip("Released by two people · sample, no money moved","ok"):chip("Prepared, not released","accent")}</dd></dl>
     <div class="acts toolbar">${released?"":`<button class="btn on" data-b="office" ${b.office||paused?"disabled":""}>Approve as Office / AP</button>${need2?`<button class="btn on" data-b="owner" ${b.owner||!b.office||paused?"disabled":""}>Approve as Principal</button>`:""}`}${b.office||b.owner?`<button class="btn" data-b="reset">Undo</button>`:""}${paused?`<span class="small neg">Outbound is paused</span>`:""}</div>
@@ -1641,6 +1714,7 @@ function subData(v){
   else if(coiState(v)==="warn") todo.push(["warn",`Your insurance certificate expires ${fd(v.coi)}`,"Send the renewal before then so there is no gap in site access or payment."]);
   if(!v.w9) todo.push(["warn","We don't have your W-9","Needed before your next payment."]);
   if(v.waiver) todo.push(["warn",`Lien waiver not signed: ${P[v.waiver].name}`,"Your current payment on that job is held until the waiver for the last payment is signed."]);
+  SUBCOS.filter(c=>c.v===v.id&&c.status==="Sent for signature").forEach(c=>todo.push(["warn",`Change order ${c.id} is waiting for your signature`,`${P[c.p].name} · ${$$(c.amt)}. The extra is paid once it is signed.`]));
   punch.filter(x=>pst(x)==="open"&&x.due<0).forEach(x=>todo.push(["bad",`Punch item ${x.id} is past due`,`${P[x.p].name} · ${x.t}`]));
   return {look,punch,insp,pay,todo};
 }
@@ -1658,7 +1732,7 @@ function secBudget(id,r){
 function secCOs(id,r){
   const co=COS.filter(c=>c.p===id), dec=store.get("ccc-co",{});
   if(!co.length) return frame(`${P[id].name}: change orders`,`<div class="fb"><div class="empty">No change orders on this project.</div></div>`);
-  return frame(`${P[id].name}: change orders`,`<div class="tw"><table><thead><tr><th>No.</th><th>What changed</th><th class="n">Amount</th><th>Status</th><th>${r==="owner"?"Your decision":"Effect on the loan budget"}</th></tr></thead><tbody>${co.map(c=>`<tr><td class="num">${c.id}</td><td>${esc(c.desc)}<div class="mute small">Priced ${fd(c.off)}${c.status==="Pending"?` · waiting ${-c.off} days`:""}</div></td><td class="n">${$$(c.amt)}</td><td>${chip(c.status,c.status==="Approved"?"ok":c.status==="Declined"?"":"warn")}${dec[c.id]?`<div class="mute small">Decided in this sample</div>`:""}</td><td>${r==="owner"?(c.status==="Pending"?`<div class="chips"><button class="btn sm on" data-co="${c.id}" data-d="Approved">Approve</button><button class="btn sm" data-co="${c.id}" data-d="Declined">Decline</button></div>`:dec[c.id]?`<button class="btn sm" data-co="${c.id}" data-d="">Undo</button>`:`<span class="mute small">Signed</span>`):`<span class="small">${c.status==="Approved"?"Moved from contingency into the contract":c.status==="Declined"?"None":"Would reduce contingency by "+$$(c.amt)}</span>`}</td></tr>`).join("")}</tbody></table></div>${r==="owner"?`<div class="mapnote">Approving here records your decision and tells the builder. In this sample it is saved in this browser only.</div>`:""}`,`${co.filter(c=>c.status==="Pending").length} pending`);
+  return frame(`${P[id].name}: change orders`,`<div class="tw"><table><thead><tr><th>No.</th><th>What changed</th><th class="n">Amount</th><th>Status</th><th>${r==="owner"?"Your decision":"Effect on the loan budget"}</th></tr></thead><tbody>${co.map(c=>`<tr><td class="num">${c.id}</td><td>${esc(c.desc)}<div class="mute small">Priced ${fd(c.off)}${c.status==="Pending"?` · waiting ${-c.off} days`:""}</div>${scoOwner(c)}</td><td class="n">${$$(c.amt)}</td><td>${chip(c.status,c.status==="Approved"?"ok":c.status==="Declined"?"":"warn")}${dec[c.id]?`<div class="mute small">Decided in this sample</div>`:""}</td><td>${r==="owner"?(c.status==="Pending"?`<div class="chips"><button class="btn sm on" data-co="${c.id}" data-d="Approved">Approve</button><button class="btn sm" data-co="${c.id}" data-d="Declined">Decline</button></div>`:dec[c.id]?`<button class="btn sm" data-co="${c.id}" data-d="">Undo</button>`:`<span class="mute small">Signed</span>`):`<span class="small">${c.status==="Approved"?"Moved from contingency into the contract":c.status==="Declined"?"None":"Would reduce contingency by "+$$(c.amt)}</span>`}</td></tr>`).join("")}</tbody></table></div>${r==="owner"?`<div class="mapnote">Approving here records your decision and tells the builder. In this sample it is saved in this browser only.</div>`:""}`,`${co.filter(c=>c.status==="Pending").length} pending`);
 }
 function secDraws(id,r){
   const f=xfin(id), {x,p,d}=f, B=drawBlocks(id), open=f.stg<5;
@@ -1777,6 +1851,8 @@ function vSHome(){
     ${frame("Needs your attention",d.todo.length?`<div class="alerts">${d.todo.map(([c,t,s])=>`<div class="alert ${c}"><div class="d"><b>${c==="bad"?"Now":"Soon"}</b></div><div><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div></div>`).join("")}</div>`:`<div class="fb"><div class="empty">Nothing needs your attention.</div></div>`,chip(d.todo.length+(d.todo.length===1?" item":" items"),d.todo.some(t=>t[0]==="bad")?"bad":d.todo.length?"warn":"ok"))}
     ${frame("Your paperwork",`<div class="tw"><table><tbody><tr><td>Insurance certificate</td><td>${chip(v.coi<0?`Expired ${fd(v.coi)}`:`Good to ${fd(v.coi)}`,coiState(v))}</td></tr><tr><td>W-9</td><td>${v.w9?chip("On file","ok"):chip("Missing","warn")}</td></tr><tr><td>License</td><td>${v.lic==null?`<span class="mute">Not required</span>`:chip(`Good to ${fdy(v.lic)}`,v.lic<=90?"warn":"ok")}</td></tr><tr><td>Lien waivers</td><td>${v.waiver?chip("One to sign","warn")+`<div class="mute small">${esc(P[v.waiver].name)}</div>`:chip("All signed","ok")}</td></tr></tbody></table></div>`)}
     ${frame("Your payments this week",d.pay.length?`<div class="tw"><table><thead><tr><th>Job</th><th class="n">App #</th><th class="n">Billed</th><th>Status</th></tr></thead><tbody>${d.pay.map(r=>`<tr><td>${esc(P[r.p].name)}</td><td class="n">${r.no}</td><td class="n">${$$(r.amt)}</td><td>${r.ok?chip("Cleared · "+$$(r.net)+" after retainage","ok"):chip("On hold","warn")}${r.ok&&r.extra?`<div class="mute small">${$$(r.extra)} of extra work is held until its change order is signed</div>`:""}${r.ok?"":`<div class="mute small">${esc(r.holds.map(h=>/Bank change/.test(h)?"Our office will call you to confirm a bank detail":h).join("; "))}</div>`}</td></tr>`).join("")}</tbody></table></div>`:`<div class="fb"><div class="empty">No pay application from you in this week's batch.</div></div>`)}
+    ${scoSub(v)}
+    ${docDrop("sub")}
     ${frame("What you can't see here",`<div class="fb small dim">This sign-in shows the work of ${esc(v.name)} only. It does not show other subs' dates, prices or paperwork, the builder's budget, or anything about the owner or the bank.</div>`)}
   </div></div>`;
 }
@@ -1822,8 +1898,91 @@ const XVIEWS={
  lender:{home:vXHome,budget:vXBudget,draws:vXDraws,photos:vXPhotos,permits:vXPermits},
  sub:{home:vSHome,look:vSLook,punch:vSPunch,insp:vSInsp}
 };
+/* ============ DROP A DOCUMENT (sample) ============
+   Built-in sample documents that fixed rules "read". A visitor's own file is never opened: its name is shown, nothing else.
+   fields: [label, value, found by the AI]; checks run when the document is opened; applying it is saved under ccc-docs. */
+const DOCS=[
+ {id:"coi-v4",kind:"Certificate of insurance",short:"Insurance certificate · Quenbury Framing",title:"Renewed certificate of liability insurance",v:"v4",p:"p6",where:["pay","vendors"],
+  fields:[["Insured","Quenbury Framing",1],["Certificate holder",COMPANY,1],["Policy period",`${fdy(-1)} to ${fdy(364)}`,1],["General liability","$1,000,000 each occurrence · $2,000,000 aggregate",1],["Auto liability","$1,000,000 combined single limit",0],["Umbrella","$5,000,000 each occurrence",1],["Workers' compensation","Statutory · employer's liability $1,000,000",1],["Additional insured",`${COMPANY} and the project owner, primary and non-contributory`,1],["Waiver of subrogation","Yes, for the certificate holder",0]],
+  checks:()=>[["ok","Limits meet the subcontract minimums: $1M / $2M general liability and a $5M umbrella"],["ok",`${COMPANY} and the owner are named as additional insured`],["ok",`Good to ${fdy(364)}`],["warn",`Replaces the certificate that expired ${fd(-6)}. Quenbury is held from the schedule and from payment until this is recorded`]],
+  change:"Record the new certificate. Quenbury Framing's insurance hold comes off, its pay application #2 can join this week's batch, and the renewal request drops out of Approvals.",
+  after:"Quenbury Framing's insurance is current. See Sub payments."},
+ {id:"lw-v2",kind:"Lien waiver",short:"Lien waiver · Ostlerby Concrete",title:"Unconditional waiver and release on progress payment",v:"v2",p:"p3",where:["pay","vendors"],
+  fields:[["Claimant","Ostlerby Concrete",1],["Customer",COMPANY,1],["Job","",1],["Payment received","$68,400, pay application #1",1],["Covers work through",fdy(-38),1],["Type","Unconditional, progress payment",1],["Exceptions","None",1],["Signed",`Ostlerby Concrete, by its controller · ${fdy(-1)}`,1]],
+  checks:()=>[["ok",`Amount matches the payment made ${fd(-12)}: $68,400`],["ok","Unconditional and for the last payment, as the subcontract requires"],["ok","No exceptions written in"],["ok","Signed and dated"]],
+  change:"Record the waiver. Ostlerby Concrete's pay application #2 comes off hold and joins this week's batch.",
+  after:"Ostlerby Concrete's lien waiver is in. See Sub payments."},
+ {id:"lw-v6",kind:"Lien waiver",short:"Lien waiver · Brindlecrest Electric",title:"Unconditional waiver and release on progress payment",v:"v6",p:"p2",where:["pay","vendors"],
+  fields:[["Claimant","Brindlecrest Electric",1],["Customer",COMPANY,1],["Job","",1],["Payment received","$41,900, pay application #4",1],["Covers work through",fdy(-34),1],["Type","Unconditional, progress payment",1],["Exceptions","None",1],["Signed",`Brindlecrest Electric, by its office manager · ${fdy(-1)}`,1]],
+  checks:()=>[["ok",`Amount matches the payment made ${fd(-9)}: $41,900`],["ok","Unconditional and for the last payment, as the subcontract requires"],["ok","No exceptions written in"],["ok","Signed and dated"]],
+  change:"Record the waiver. Brindlecrest Electric's pay application #5 comes off hold and joins this week's batch.",
+  after:"Brindlecrest Electric's lien waiver is in. See Sub payments."},
+ {id:"sco-v1",kind:"Sub change order",short:"Signed change order · Grindlewood Earthworks",title:"Change order SCO-03, signed by the sub",v:"v1",p:"p3",where:["pay"],sco:"SCO-03",
+  fields:[["Change order","SCO-03",1],["Subcontractor","Grindlewood Earthworks",0],["Job","",1],["Work","Over-excavate unsuitable soils at the building pads and replace with compacted stone, about 620 cubic yards",1],["Price","$31,000, lump sum",1],["Time","3 added workdays",1],["Basis","Geotechnical engineer's field report",0],["Signed by the sub",`Grindlewood Earthworks · ${fdy(-1)}`,1],["Signed by the builder",`${COMPANY}, project manager · ${fdy(-2)}`,1]],
+  checks:()=>{const o=COS.find(c=>c.id==="CO-03");return [["ok","Price matches the approved sub change order: $31,000"],["ok","Signed by both sides"],o.status==="Approved"?["ok","Passes through to owner change order CO-03, which the owner has approved"]:["warn",`Passes through to owner change order CO-03, still ${o.status==="Declined"?"declined":"waiting"} on the owner. You will carry $31,000 until it is approved`],["ok","The 3 added workdays are already on the schedule"]];},
+  change:"Mark SCO-03 signed. The $31,000 extra held from Grindlewood Earthworks' pay application #3 is released into this week's batch.",
+  after:"SCO-03 is signed and its $31,000 is in this week's batch. See Sub payments."},
+ {id:"pa-v12",kind:"Sub pay application",short:"Pay application · Vantrey Glass",title:"Application for payment #2",v:"v12",p:"p9",where:["pay"],
+  fields:[["From","Vantrey Glass & Glazing",1],["Job","",1],["Application",`#2, period to ${fdy(-3)}`,1],["Subcontract sum","$385,000",0],["Work completed to date","$184,800 (48%)",1],["Less previous applications","$122,500",0],["This period","$62,300",1],["Retainage, 10%","$6,230",1],["Amount due this application","$56,070",1]],
+  checks:()=>[["ok","The math checks out: $62,300 this period less 10% retainage"],["bad","Billed 48% complete; the superintendent reports 35% for storefront and curtain wall"],["ok",`Insurance certificate current to ${fdy(V.v12.coi)}`],["ok","Lien waiver for application #1 is on file"]],
+  change:"Add it to this week's sub pay applications. It will be held because it is billed ahead of what the field reports, so the project manager checks it before it can be paid.",
+  after:"Vantrey Glass's application #2 is on Sub payments, held for the billing gap."},
+ {id:"sc-v17",kind:"Subcontract",short:"Subcontract · Corrandale Framing",title:"Subcontract agreement, key terms",v:"v17",p:"p9",where:[],applyLabel:"File with the job",
+  fields:[["Subcontractor","Corrandale Framing & Carpentry",1],["Contract sum","$1,310,000",1],["Scope","Wood framing, levels 2 to 5: walls, floor and roof trusses, sheathing. Podium excluded",1],["Retainage","10% until substantial completion",1],["Payment","Within 10 days after the builder is paid by the owner",1],["Insurance","$1M / $2M general liability, $5M umbrella, builder and owner as additional insured",1],["Schedule","Framing complete 16 weeks from mobilization",1],["Delay damages","$500 a day after the framing finish date",1],["Claims","Written notice within 7 days of any claim",1]],
+  checks:()=>[["ok","Retainage of 10% matches what Sub payments withholds"],["ok","Contract sum matches the purchase order: $1,310,000"],["ok",`Insurance minimums recorded; Corrandale's certificate is good to ${fdy(V.v17.coi)}`],["warn","Delay damages of $500 a day: flagged for the project manager"],["warn","7-day notice rule for claims: added to the change order checklist"]],
+  change:"Nothing in the records changes. The terms are filed with the job and the two flagged clauses go to the project manager.",
+  after:"The subcontract terms are filed with the job."}
+];
+DOCS.forEach(d=>{const j=d.fields.find(f=>f[0]==="Job"&&!f[1]);if(j)j[1]=P[d.p].name;});
+let DOCFLASH=store.get("ccc-docflash",null); try{localStorage.removeItem("ccc-docflash");}catch(e){}
+const docDone=id=>!!store.get("ccc-docs",{})[id];
+function docDrop(ctx,id){
+  const list=ctx==="job"?DOCS.filter(d=>d.p===id):ctx==="sub"?DOCS.filter(d=>d.v===myV().id):DOCS.filter(d=>d.where.includes(ctx));
+  const flash=DOCFLASH&&list.find(d=>d.id===DOCFLASH);
+  const intro=ctx==="sub"?`Send your insurance certificate, lien waiver or signed change order. The AI reads it and files it with ${COMPANY}.`:"Drop a certificate, lien waiver, change order, pay application or contract. The AI reads it, checks it against your records and proposes the update. A person applies it.";
+  const none=ctx==="sub"?"No sample documents are set up for this sign-in. Switch role and pick another sub to try one; a sub never sees another sub's name or paperwork.":`No sample documents for this job. Samples are set up for ${[...new Set(DOCS.map(d=>P[d.p].name))].join(", ")}.`;
+  return frame("Drop a document",`<div class="fb dfb"><p class="small dim">${esc(intro)}</p><label class="dropz" data-dz><input type="file" class="dfile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple aria-label="Choose a document"><span><b>Drop a PDF or photo here</b> or click to choose one</span></label><div class="dnote" data-dnote hidden></div>${flash?`<div class="dflash" role="status">Applied: ${esc(flash.title)} from ${esc(V[flash.v].name)}. ${esc(flash.after)}</div>`:""}<div class="small dim">${esc(list.length?"Or open a sample document:":none)}</div>${list.length?`<div class="dsamp">${list.map(d=>`<button class="btn sm" type="button" data-doc="${d.id}">${esc(d.short)}${docDone(d.id)?" ✓":""}</button>`).join("")}</div>`:""}</div><div class="mapnote">Sample: the AI reads the built-in sample documents with fixed rules. A live build reads your real PDFs and contracts.</div>`,chip("AI reads it","accent"));
+}
+function docOpen(id){
+  const d=DOCS.find(x=>x.id===id); if(!d) return;
+  const done=docDone(id), sub=RK()==="sub";
+  let dg=$("#ddlg"); if(!dg){dg=document.createElement("dialog");dg.id="ddlg";dg.className="sed ddoc";document.body.appendChild(dg);}
+  dg.setAttribute("aria-label",d.title);
+  dg.innerHTML=`<form method="dialog"><h3>${esc(d.kind)}</h3><div><b>${esc(d.title)}</b><div class="mute small">From ${esc(V[d.v].name)} · ${esc(P[d.p].name)}</div></div>
+   <div class="paper"><table><tbody>${d.fields.map(([k,v,f])=>`<tr class="${f?"hl":""}"><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+   <div class="dread" data-dread role="status">Reading the document…</div>
+   <div class="dsteps" data-dsteps hidden><h4>What the AI found</h4><p class="small">${d.fields.filter(f=>f[2]).length} fields, highlighted on the document.</p><h4>Checked against your records</h4><ul>${d.checks().map(([c,t])=>`<li>${chip(c==="ok"?"OK":c==="bad"?"Problem":"Flag",c)} ${esc(t)}</li>`).join("")}</ul><h4>What changes</h4><p class="small">${esc(done?"Already applied in this sample. "+d.after:d.change)}</p></div>
+   <div class="row">${done?`<button class="btn" type="button" data-dundo>Undo</button><button class="btn on" value="close">Close</button>`:`<button class="btn" value="cancel">Not now</button><button class="btn on" type="button" data-dapply>${esc(sub?"Send to the builder":d.applyLabel||"Apply to the records")}</button>`}</div>
+   <div class="mute small">Sample: fixed rules read this built-in document. A live build reads your real PDFs.</div></form>`;
+  const show=()=>{const a=dg.querySelector("[data-dread]"),b=dg.querySelector("[data-dsteps]");if(a)a.hidden=true;if(b)b.hidden=false;};
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) show(); else setTimeout(show,650);
+  const set=on=>{const m=store.get("ccc-docs",{}),c=store.get("ccc-sco",{});if(on){m[id]=Date.now();if(d.sco)c[d.sco]="Signed";store.set("ccc-docflash",id);}else{delete m[id];if(d.sco)delete c[d.sco];}store.set("ccc-docs",m);store.set("ccc-sco",c);dg.close();location.reload();};
+  const ap=dg.querySelector("[data-dapply]"), un=dg.querySelector("[data-dundo]");
+  if(ap) ap.onclick=()=>set(true); if(un) un.onclick=()=>set(false);
+  if(dg.open) return;
+  if(dg.showModal) dg.showModal(); else dg.setAttribute("open","");
+}
+function wireDocs(){
+  document.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>docOpen(b.dataset.doc));
+  document.querySelectorAll("[data-sco]").forEach(b=>b.onclick=()=>{const m=store.get("ccc-sco",{});if(b.dataset.s)m[b.dataset.sco]=b.dataset.s;else delete m[b.dataset.sco];store.set("ccc-sco",m);location.reload();});
+  document.querySelectorAll("[data-dz]").forEach(z=>{
+    const note=z.parentElement.querySelector("[data-dnote]"), inp=z.querySelector("input");
+    /* the visitor's own file: show its name only. It is never read, uploaded or kept. */
+    const tell=files=>{const n=[...(files||[])].map(f=>f.name);if(!n.length)return;note.hidden=false;note.textContent="";const b=document.createElement("b");b.textContent=n.join(", ");const a=document.createElement("a");a.href=SITE_URL+"#contact";a.textContent="See it read your own documents in a walkthrough";note.append(b,` ${n.length===1?"was":"were"} not opened. In this sample the AI reads only the built-in sample documents, so your file stayed on your computer. `,a,".");inp.value="";};
+    z.ondragover=e=>{e.preventDefault();z.classList.add("over");};
+    z.ondragleave=()=>z.classList.remove("over");
+    z.ondrop=e=>{e.preventDefault();z.classList.remove("over");tell(e.dataTransfer&&e.dataTransfer.files);};
+    inp.onchange=()=>tell(inp.files);
+  });
+}
+/* a file dropped anywhere else on the page must not make the browser open it */
+window.addEventListener("dragover",e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files"))e.preventDefault();});
+window.addEventListener("drop",e=>{if(!(e.target.closest&&e.target.closest("[data-dz]")))e.preventDefault();});
+window.addEventListener("hashchange",()=>{DOCFLASH=null;const d=$("#ddlg");if(d&&d.open)d.close();});
+
 function wirePortal(){
   wireParcels();
+  wireDocs();
   wireAgents();
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{const k=b.dataset.role, sp=$("#subpick");store.set("ccc-role",{r:k,v:sp?sp.value:"v6"});location.hash=k==="gc"?"#overview":"#home";route();});
   const ra=$("#resetall"); if(ra) ra.onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith("ccc-")&&k!=="ccc-theme").forEach(k=>localStorage.removeItem(k));}catch(e){}location.hash="#signin";location.reload();};
@@ -2274,7 +2433,7 @@ function digestGC(){
    [`On site ${dw(BD0)}`,[dgi("",`${sum(PROJECTS,p=>p.crew)} workers expected across ${PROJECTS.filter(p=>p.crew).length} jobs`,""),...today.map(l=>dgi("",`${P[l.p].key}: ${l.act}`,l.v?`${V[l.v].name}, crew of ${l.crew}`:"Our crew")),...insp.map(i=>dgi("ok",`Inspection today: ${i.type}`,`${P[i.p].name} · ${i.by}`))]],
    ["Schedule: what will not work as planned",bad.slice(0,5).map(a=>dgi("bad",`${P[a.p].key}: ${a.act}`,F[a.id].find(f=>f.c==="bad").gc)).concat(bad.length>5?[dgi("",`And ${bad.length-5} more on the Sub schedules page`,"")]:[])],
    ["Permits and inspections",[...portalNews().map(e=>dgi("ok",`${JUR[P[e.p].jur].n}: ${e.t}`,`${P[e.p].name}. ${e.next}`)),...exp.map(x=>dgi("warn",`Permit expires ${fd(x.exp)}: ${x.kind}`,`${P[x.p].name} · ${x.by} · ${x.no}`)),dgi("",`${plur(week.length,"inspection")} in the next 4 workdays`,week.map(i=>`${P[i.p].key} ${i.type}`).join(" · "))]],
-   ["Money",[...XP().map(p=>{const f=xfin(p.id);return dgi(f.stg===0?"warn":"",`${p.name}: draw #${f.d.no} for ${$$(f.d.req)} · ${STG[f.stg]}`,drawBlocks(p.id)[0]||"");}),dgi(pend.length?"warn":"",`${plur(pend.length,"change order")} waiting on an owner: ${$$(sum(pend,c=>c.amt))}`,pend.map(c=>c.id).join(" · ")),dgi(hold.length?"warn":"",`${plur(hold.length,"sub payment")} on hold in this week's batch`,"")]],
+   ["Money",[...XP().map(p=>{const f=xfin(p.id);return dgi(f.stg===0?"warn":"",`${p.name}: draw #${f.d.no} for ${$$(f.d.req)} · ${STG[f.stg]}`,drawBlocks(p.id)[0]||"");}),dgi(pend.length?"warn":"",`${plur(pend.length,"change order")} waiting on an owner: ${$$(sum(pend,c=>c.amt))}`,pend.map(c=>c.id).join(" · ")),dgi(hold.length?"warn":"",`${plur(hold.length,"sub payment")} on hold in this week's batch`,""),dgi(scoOpen().length?"warn":"",`${plur(scoOpen().length,"sub change order")} not signed yet: ${$$(sum(scoOpen(),c=>c.amt))}`,scoOpen().map(c=>c.id).join(" · "))]],
    ["Paperwork",[...coi.map(v=>dgi("bad",`Insurance expired: ${v.name}`,`Expired ${fd(v.coi)}. Blocked from the schedule and from payment`)),...wv.map(v=>dgi("warn",`Lien waiver not back: ${v.name}`,P[v.waiver].name))]]
   ]};
 }
@@ -2460,8 +2619,14 @@ function vaAnswer(raw){
     const hit=nav.filter(n=>q.includes(n.l)).sort((a,b)=>b.l.length-a.l.length)[0]||nav.map(n=>({n,sc:words(n.l).filter(w=>q.includes(w.replace(/s$/,""))).length})).sort((a,b)=>b.sc-a.sc).filter(x=>x.sc)[0];
     if(hit){const n=hit.n||hit;const lab=(r==="gc"?NAV:XNAV[r]).find(x=>x[0]===n.h)[1];return {say:`Opening ${lab}.`,html:`Opening <b>${esc(lab)}</b>.`,go:"#"+n.h};}
   }
-  if(has(/\b(digest|brief|briefing|catch me up|what.?s new|summary|rundown|run down)\b/)){const secs=S.filter(s=>s.items.length);return {say:`Here is your digest for ${dw(BD0)}. ${secs.map(s=>`${s.h}: ${s.items[0].t}${s.items.length>1?`, and ${s.items.length-1} more`:""}.`).join(" ")}`,html:`<b>Daily digest · ${dw(BD0)}</b>${secs.map(s=>`<div style="margin-top:6px"><i>${esc(s.h)}</i></div><ul>${s.items.slice(0,3).map(vaItem).join("")}</ul>`).join("")}<a href="#digest">Open the full digest →</a>`};}
+  if(has(/\b(digest|brief|briefing|catch me up|what.?s new|summary|rundown|run down)\b/)){const secs=S.filter(s=>s.items.length);return {say:`Alright, here's where we stand for ${dw(BD0)}. ${secs.map(s=>`${s.h}: ${s.items[0].t}${s.items.length>1?`, and ${s.items.length-1} more`:""}.`).join(" ")}`,html:`<b>Daily digest · ${dw(BD0)}</b>${secs.map(s=>`<div style="margin-top:6px"><i>${esc(s.h)}</i></div><ul>${s.items.slice(0,3).map(vaItem).join("")}</ul>`).join("")}<a href="#digest">Open the full digest →</a>`};}
   if(r!=="owner"&&r!=="lender"&&has(/\b(weather|rain|forecast|cold|temperature)\b/)){const wet=WX.filter(w=>w.r>=.25), cold=WX.reduce((a,b)=>b.lo<a.lo?b:a);return {say:`${wet.length?`Rain is forecast ${wet.map(w=>w.off===0?"today":dw(w.off)).join(" and ")}.`:"No rain in the forecast this week."} The coldest low is ${cold.lo} degrees on ${cold.off===0?"today":dw(cold.off)}.`,html:`<b>Job-site weather</b><ul>${WX.slice(0,6).map(w=>`<li>${w.off===0?"Today":dw(w.off)}: ${w.hi}° / ${w.lo}° · ${esc(w.c)}</li>`).join("")}</ul>`};}
+  if((r==="gc"&&has(/\bsub(contractor)?s?.? change orders?\b|\bsco\b/))||(r==="sub"&&has(/change orders?|extra work/))){
+    const list=r==="gc"?SUBCOS:SUBCOS.filter(c=>c.v===myV().id), open=list.filter(c=>c.amt>0&&/Requested|Approved|Sent/.test(c.status)), sig=list.filter(c=>c.status==="Sent for signature");
+    if(!list.length) return {say:`You have no change orders on file with ${COMPANY}.`,html:"No change orders on file."};
+    const say=r==="gc"?`${plur(open.length,"sub change order")} ${open.length===1?"is":"are"} not signed yet, ${$$(sum(open,c=>c.amt))} in all.${sig.length?` ${sig.map(c=>V[c.v].name).join(" and ")} ${sig.length===1?"has one":"have them"} waiting for signature.`:""}`:`You have ${plur(open.length,"change order")} not signed yet.${sig.length?` ${sig.map(c=>c.id).join(" and ")} ${sig.length===1?"is":"are"} waiting for your signature.`:""}`;
+    return {say,html:`<b>${r==="gc"?"Sub change orders":"Your change orders"}</b><ul>${list.map(c=>`<li>${c.id} · ${r==="gc"?esc(V[c.v].name)+", ":""}${esc(P[c.p].name)}: ${esc(c.desc)}, ${$$(c.amt)}, ${esc(c.status.toLowerCase())}</li>`).join("")}</ul><a href="${r==="gc"?"#pay":"#home"}">${r==="gc"?"Open sub payments":"Open your work"} →</a>`};
+  }
   if(r==="gc"){
     if(has(/double.?book|over.?book|stretched|too many jobs/)){const {load}=actFlags(), ov=VENDORS.filter(v=>(load[v.id]||[]).some(n=>n>(CAP[v.id]||8)));return ov.length?{say:`${plur(ov.length,"sub")} ${ov.length===1?"is":"are"} double-booked in the next three weeks: ${ov.map(v=>v.name).join(" and ")}.`,html:`<b>Double-booked subs</b><ul>${ov.map(v=>`<li>${esc(v.name)}<span>Needs up to ${Math.max(...load[v.id])} workers on its busiest day; fields ${CAP[v.id]||8}</span></li>`).join("")}</ul><a href="#trades">Open sub schedules →</a>`}:{say:"No sub is double-booked in the next three weeks.",html:"No sub is double-booked in the next three weeks."};}
     const ven=vaVen(q)[0];
@@ -2496,10 +2661,17 @@ function vaAnswer(raw){
   if(hit!==pool&&hit.length<=5) return vaList("Here is what I found",hit,["#digest","Open the daily digest"],3,true);
   return no();
 }
+/* project-manager voice: the best American male voice this device offers, in this order (Edge, then iPhone / Mac, then Windows); otherwise the device's own US English voice */
+const VA_PM=["Andrew","Brian","Christopher","Guy","Evan","Nathan","Tom","Alex","Aaron","David","Mark"];
+function vaVoice(){
+  const us=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));
+  for(const n of VA_PM){const m=us.filter(x=>new RegExp("\\b"+n+"(Multilingual)?\\b").test(x.name));if(m.length)return m.find(x=>/natural|premium|enhanced/i.test(x.name))||m[0];}
+  return us.find(x=>x.default)||us.find(x=>/Google|Samantha/.test(x.name))||null;
+}
 function vaSpeak(t){
   if(!t||vaMute()||!("speechSynthesis" in window)) return;
   try{speechSynthesis.cancel();PROJECTS.forEach(p=>{t=t.replace(new RegExp("\\b"+p.key+"\\b","g"),p.name);});const u=new SpeechSynthesisUtterance(t.replace(/(\d)–(\d)/g,"$1 to $2").replace(/\s*[·—–]\s*/g,", ").replace(/#/g,"number ").replace(/\s*&\s*/g," and ").replace(/\bPh 2\b/g,"phase 2"));
-    const vs=speechSynthesis.getVoices(), v=vs.find(x=>/UK English Male|Ryan|George|Daniel/.test(x.name))||vs.find(x=>x.lang==="en-GB")||vs.find(x=>/^en/.test(x.lang));if(v)u.voice=v;u.rate=1.04;speechSynthesis.speak(u);}catch(e){}
+    const v=vaVoice();u.lang="en-US";if(v)u.voice=v;u.rate=1;u.pitch=.95;speechSynthesis.speak(u);}catch(e){}
 }
 function vaRender(){
   const L=$("#valog"); if(!L) return;
