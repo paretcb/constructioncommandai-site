@@ -564,6 +564,7 @@ const ALERTS = buildAlerts();
 const NAV = [
  ["overview","Today",()=>ALERTS.filter(a=>a.sev==="bad").length,"bad"],
  ["approvals","Approvals",()=>openQ().length,"bad"],
+ ["inbox","Office inbox",()=>inboxOpen().length||""],
  ["jobs","Jobs",()=>PROJECTS.length],
  ["drawprep","Draws",()=>XP().filter(p=>[0,2].includes(xfin(p.id).stg)).length||""],
  ["vendors","Subs & paperwork",()=>VENDORS.filter(v=>coiState(v)!=="ok"||!v.w9||v.waiver).length,"bad"],
@@ -841,14 +842,14 @@ function vAI(){
     ["Lien waiver check","Each pay app","Matches lien waivers to last month's vendor payments and holds the pay app until each one is in.",`Oak Hollow pay app #3 held: Ostlerby Concrete waiver missing.`],
     ["Weekly owner report","Fridays · 2:00 PM","Drafts a one-page update per job for each owner: progress photos, % complete, schedule, change orders and decisions needed.",`${PROJECTS.length} owner reports will be drafted Friday.`],
     ["Weather watch","Twice daily","Compares the forecast to weather-sensitive work in the lookahead and flags rain days and cold-weather pours.",`${plur(LOOK.filter(l=>l.ws&&rainy.includes(l.off)).length,"task")} on rain days; ${plur(LOOK.filter(l=>l.cold&&coldDays.some(d=>Math.abs(d-l.off)<=1)).length,"cold-weather pour")} flagged.`],
-    ["Inbox triage","Continuous","Sorts PM email into RFIs, change orders, submittals, invoices and scheduling, and files attachments to the right job.","Example: an invoice from Gantrywell Equipment filed to Ashburn and queued for approval."]
+    ["Inbox triage","Continuous","Sorts PM email into RFIs, change orders, submittals, invoices and scheduling, and files attachments to the right job.","See what it did with each message in the Office inbox."]
   ];
   return `<div class="ph"><div><h1>AI at work</h1><p>What runs in the background and what it produced. Each automation runs at the level you set in <a href="#controls">Controls</a>. Payments and messages to county officials always wait for a person.</p></div><a class="btn sm" href="#approvals">Approval queue →</a></div>
   <div class="split"><div class="grid">${frame("Automations",AUTOS.map(([n,w,d,o])=>`<div class="auto"><h4>${n}</h4>${chip(w,"accent")}<div class="w">${d}</div><div class="o">${o}</div></div>`).join(""),chip("Sample output"))}</div>
   <div class="grid">${frame("Ask the command center",`<div class="qa"><div class="q">"Which subs are on site at Oak Hollow in the next two weeks, and is their paperwork current?"</div><div class="a">${wk.map(l=>{const v=V[l.v];return `<div>• <b>${esc(v.name)}</b> (${esc(v.trade)}), starts ${fd(l.off)}: ${coiState(v)==="bad"?`<span class="neg">insurance certificate expired ${fd(v.coi)}; don't let them mobilize</span>`:coiState(v)==="warn"?`<span class="wb">certificate expires ${fd(v.coi)}</span>`:"paperwork current"}${v.waiver===p3.id?`; <span class="wb">lien waiver missing</span>`:""}.</div>`;}).join("")}</div>
   <div class="q">"What should I raise with the Ashburn owner this week?"</div><div class="a">CO-08 steel escalation (${$$(62300)}) has been pending 16 days, pay app #5 (${$$(540000)}) is past due, and level-2 steel is 9 days behind. Suggested talking points are drafted in the owner report.</div></div>`)}
   ${frame("Connects to",`<div class="fb chips">${["Procore","Buildertrend","JobTread","QuickBooks","Sage 300","Foundation","Microsoft 365","Google Workspace","MS Project","Primavera P6","Smartsheet","CompanyCam","County permit portals","Weather service","Text messaging"].map(t=>chip(t)).join("")}</div><div class="mapnote">A live build connects to the tools you already use. Your data stays in your accounts.</div>`)}
-  ${frame("How it gets built",`<div class="fb"><dl class="kv small"><dt>Phase 1</dt><dd>Weeks 1 to 4. Connect your tools. Sub paperwork gate, insurance watch, weekly lookahead and day-before confirmations, permit and inspection tracker.</dd><dt>Phase 2</dt><dd>Pay application checks, compliance holds and lien waivers, inspection requests, daily logs from voice notes.</dd><dt>Phase 3</dt><dd>Phone agent, owner billing, bidding and long-lead material tracking.</dd><dt>Every phase</dt><dd>Starts as drafts only for 30 days. You raise the level when you trust it.</dd></dl></div>`)}</div></div>`;
+  ${frame("How it gets built",`<div class="fb"><dl class="kv small"><dt>Pilot</dt><dd>60 days on one job. The command center for your staff, three agents (email, permits and draws), documents filed by job, and a weekly owner or lender report.</dd><dt>Phase 2</dt><dd>Owner, lender and sub sign-ins, confirming dates with subs, the phone agent, the site map and voice.</dd><dt>Always</dt><dd>Drafts only. A person on your team approves anything that goes out.</dd></dl></div>`)}</div></div>`;
 }
 
 /* ============ AUTOMATION LAYER (sample only: nothing here is sent) ============ */
@@ -884,6 +885,7 @@ const AUTOS=[
  ["rfi","Field & schedule","RFI and submittal chaser","Daily · 9:00 AM",2,3,"Finds overdue RFIs and submittals and drafts a follow-up with the original question attached."],
  ["wx","Field & schedule","Weather watch","Twice daily",0,3,"Flags pours, roofing and crane picks against rain, wind and temperature limits."],
  ["orep","Field & schedule","Weekly owner report","Fridays · 2:00 PM",1,3,"Drafts a one-page update per job: progress, photos, schedule, budget and decisions needed."],
+ ["inbox","Office inbox","Office inbox: sort, file and draft replies","Every 15 minutes",1,2,"Sorts each email, files the attachments to the right job and drafts the routine replies. Money, contracts, disputes, owners and lenders always go to a person."],
  ["brief","Field & schedule","Morning brief","Daily · 6:00 AM",3,3,"Writes the brief at the top of the Overview. Internal only."]
 ].map(([id,area,n,when,lvl,cap,d])=>({id,area,n,when,lvl,cap,d}));
 const AUTO=Object.fromEntries(AUTOS.map(a=>[a.id,a]));
@@ -1136,6 +1138,8 @@ function queueAll(){
     why:`Called ${dw(CD)} at 8:03 AM and sent 2 photos. The call was logged and a same-day reply was promised.`,
     body:`This is Priya with ${COMPANY}. Thank you for letting us know about the mud on the road. A street sweeper is booked for ${dw(BD0)} morning and we are adding stone at the construction entrance. If it happens again, please call me directly.`});
 
+  /* replies the email agent drafted: they wait here with everything else (see OFFICE INBOX) */
+  inboxMail().filter(m=>m.q).forEach(m=>Q.push({id:m.q,auto:"inbox",sev:"",chan:"Email",appr:P[m.p].pm,p:m.p,to:m.from,yes:"Approve reply",title:`Reply to ${m.from}: ${m.subj}`,why:m.did,body:m.draft+sg(P[m.p].pm)}));
   if(coiState(V.v4)!=="bad"){const i=Q.findIndex(q=>q.id==="coi-v4");if(i>=0)Q.splice(i,1);}
   store.get("cca-app-vaq",[]).forEach(x=>Q.push(x));   /* drafts asked for through Dispatch */
   return Q;
@@ -1164,6 +1168,54 @@ function vApprovals(){
   ${apprs.filter(a=>show.some(q=>q.appr===a)).map(a=>{const l=show.filter(q=>q.appr===a);return frame(who(a),l.map(q=>qCard(q,st)).join(""),`${l.length} waiting`);}).join("")||`<div class="empty">Nothing is waiting for approval.</div>`}
   ${done.length?frame("Handled",done.map(q=>qCard(q,st)).join(""),`${done.length} · also in the activity log`):""}`;
 }
+
+/* ============ OFFICE INBOX (sample): what the email agent did with each message. It sorts, files and drafts; it never sends, deletes or archives ============ */
+const IBK={draw:["To the draw agent","accent"],file:["Filed to the job","ok"],permit:["To the permit agent","accent"],reply:["Reply drafted","warn"],person:["Needs a person","bad"]};
+let ibF="";
+/* built when asked for, so a date moved by hand on the schedule is also the date in the drafted reply */
+function inboxMail(){
+  const iso=n=>{const d=D(n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+  const f=(folder,p,kind,co)=>({folder,n:`${P[p].name} - ${kind} - ${co} - ${iso(CD)}.pdf`});
+  const next=v=>LOOK.filter(l=>l.v===v&&l.off>=bd(1)).sort((a,b)=>a.off-b.off)[0];
+  const M=[
+   {id:"m1",m:412,k:"draw",p:"p9",from:V.v7.name,subj:"Pay application, Wheaton Row",t:"Attached is our pay application for this month's work at Wheaton Row.",did:"Read the pay application, filed it, and added it to the papers for the next draw.",files:[f("04 Invoices & Pay Apps","p9","Pay App",V.v7.name)],href:["#drawprep","Open draw packages"]},
+   {id:"m2",m:431,k:"permit",p:"p1",from:"Loudoun County Fire Marshal",subj:"FPS-26-00912: review comments posted",t:"Plan review of the fire sprinkler permit is complete for this round. Three comments need a response.",did:`Matched it to the Ashburn fire sprinkler permit. Response due ${dw(10)}.`,files:[f("02 Permits & Inspections","p1","Review Comments","Loudoun County")],href:["#county","Open permits"]},
+   {id:"m3",m:468,k:"file",p:"p7",from:V.v5.name,subj:"Signed lien waiver, Georgia Avenue",t:"Signed unconditional waiver for the last payment is attached.",did:"Checked the job, the company and the signature, then filed it. Nothing else is missing from this sub.",files:[f("05 Lien Waivers","p7","Lien Waiver",V.v5.name)]},
+   {id:"m4",m:502,k:"person",p:"p2",from:"Lakeview owner's representative",subj:"Question about a change order price",t:"Before we sign, can you explain how you got to this number?",did:"About money, and from an owner. No reply was drafted.",who:"marcus"},
+   {id:"m5",m:545,k:"draw",p:"p3",from:V.v15.name,subj:"Invoice, trench box rental at Oak Hollow",t:"Invoice attached for this month's rental.",did:"Filed the invoice and added it to the papers for the next draw.",files:[f("04 Invoices & Pay Apps","p3","Invoice",V.v15.name)],href:["#drawprep","Open draw packages"]},
+   {id:"m6",m:611,k:"person",p:"p2",from:`Someone writing as ${V.v9.name}`,subj:"New bank details for payments",t:"Please send all future payments to our new account.",did:"The sender's address does not match the one on file. Nothing was changed, no reply was drafted, and the request is frozen until a person calls the number on file.",who:"office",href:["#approvals","Open the frozen request"],bank:true},
+   {id:"m8",m:742,k:"file",p:"p9",from:V.v13.name,subj:"Updated W-9",t:"Our office moved. New W-9 attached for your records.",did:"Filed next to the old one. The old file was not changed or removed.",files:[f("03 Subs (insurance, W-9s)","p9","W-9",V.v13.name)]},
+   {id:"m10",m:905,k:"person",p:"p9",from:LENDER,subj:"Draw #6: a question before we release",t:"Can someone call me about the stored materials line?",did:"From the lender. No reply was drafted.",who:P.p9.pm,href:["#drawprep","Open draw packages"]}
+  ];
+  const ask=(id,m,v,subj,t)=>{const l=next(v); if(!l) return; M.push({id,m,k:"reply",q:"in-"+v,p:l.p,from:V[v].name,subj,t,did:`Found the date on the schedule: ${l.act}, ${dw(l.off)}. Drafted a short answer.`,
+    draft:`Subject: Re: ${subj}\n\nHello,\n\nOur schedule has you at ${P[l.p].name} on ${fdy(l.off)}: ${l.act}, crew of ${l.crew}. Your contact on site is ${first(P[l.p].sup)}\n\nIf that date does not work for you, please reply today so we can look at it.\n\nThank you,`});};
+  ask("m7",655,"v17","When do you need us next?","Trying to set crews. What is the next date you have for us?");
+  ask("m9",820,"v11","Are we still on?","Checking that our flooring date has not moved.");
+  return M.sort((a,b)=>a.m-b.m);
+}
+const ibDone=m=>m.bank?!bankFrozen("v9"):!!store.get("cca-app-inbox",{})[m.id];
+const inboxOpen=()=>inboxMail().filter(m=>m.k==="person"&&!ibDone(m));
+function vInbox(){
+  const M=inboxMail(), st=qState(), Q=queue(), n=k=>M.filter(m=>m.k===k).length, files=M.flatMap(m=>(m.files||[]).map(x=>({...x,p:m.p}))), show=M.filter(m=>!ibF||m.k===ibF);
+  const card=m=>{const q=m.q&&Q.find(x=>x.id===m.q);
+    return `<div class="auto" data-ibm="${m.id}"><h4>${esc(m.from)}</h4><div class="chips">${chip(tm(m.m))}${chip(P[m.p].key)}${chip(IBK[m.k][0],IBK[m.k][1])}</div>
+      <div class="w"><b>${esc(m.subj)}</b> · "${esc(m.t)}"</div><div class="o">${esc(m.did)}${m.files?`<ul class="ibf">${m.files.map(x=>`<li>${esc(x.folder)} / ${esc(x.n)}</li>`).join("")}</ul>`:""}</div>
+      ${m.k==="person"?`<div class="w">For: <b>${esc(who(m.who))}</b> ${ibDone(m)?chip("Handled","ok"):""}${m.bank?"":` <button class="btn sm" data-ib="${m.id}">${ibDone(m)?"Undo":"Mark handled"}</button>`}</div>`:""}
+      ${m.href?`<div class="w"><a href="${m.href[0]}">${m.href[1]} →</a></div>`:""}${q?`<div style="grid-column:1/-1">${qCard(q,st)}</div>`:""}</div>`;};
+  return `<div class="ph"><div><h1>Office inbox</h1><p>What the email agent did with the office mailbox. It sorts every message, files the attachments to the right job and drafts the routine replies. It never sends, deletes or archives anything.</p></div><span class="stamp">SAMPLE EMAILS · ${dw(CD).toUpperCase()}</span></div>
+  ${stats([["Emails sorted",M.length,"since 6:00 AM"],["Need a person",inboxOpen().length,"no reply drafted"],["Replies drafted",n("reply"),"waiting for your OK"],["Files put away",files.length,"named and filed by job"],["To other agents",n("draw")+n("permit"),`${n("draw")} draw · ${n("permit")} permit`]])}
+  <div class="split"><div class="grid">
+  ${frame("Every message, and where it went",`<div class="fb toolbar"><select id="ibf" aria-label="Show"><option value="">All messages</option>${Object.entries(IBK).map(([k,v])=>`<option value="${k}" ${ibF===k?"selected":""}>${v[0]} (${n(k)})</option>`).join("")}</select></div>`+(show.map(card).join("")||`<div class="empty">No messages of this kind.</div>`),`${show.length} of ${M.length}`)}
+  </div><div class="grid">
+  ${frame("Always left for a person",`<ol class="rules"><li>Anything about money, prices, contracts or a dispute.</li><li>Every message from an owner or a lender.</li><li>Any request to change bank details.</li><li>Anything it is not sure about. It asks instead of guessing.</li></ol>`)}
+  ${frame("Filed today",`<div class="tw"><table><thead><tr><th>Job</th><th>Folder</th></tr></thead><tbody>${files.map(x=>`<tr><td>${pLink(x.p)}</td><td>${esc(x.folder)}</td></tr>`).join("")}</tbody></table></div><div class="mapnote">Every job has the same folders, and every file the same kind of name: job, type, company, date. The client's own files are never moved, renamed or deleted.</div>`)}
+  ${frame("How it works in a live pilot",`<div class="fb small">It reads the one office mailbox you choose, after your email admin approves the connection. Drafts wait in Approvals. A person on your team sends them. These emails are samples; no mailbox is connected to this page.</div>`)}
+  </div></div>`;
+}
+
+/* ============ PHASE 2: parts of this sample that are not in the 60-day pilot say so, so nobody is promised them (docs/pilot-agents.md) ============ */
+const PH2={map:"The site map comes after the pilot.",parcel:"The site map comes after the pilot.",phone:"The phone agent comes after the pilot. It needs a paid phone service.",coord:"Confirming dates with subs comes after the pilot.",trades:"The pilot shows a 3-week look-ahead read from your own schedule file. Changing dates here comes after the pilot."};
+const ph2Note=(role,v)=>{const t=v==="signin"||!role?"":role==="gc"?PH2[v]:`The ${ROLES[role].n.toLowerCase()} sign-in comes after the pilot. ${role==="sub"?"In the pilot, logins are for the builder's own staff.":"In the pilot, owners and lenders get a weekly report by email."}`;return t?`<div class="p2note">${chip("Phase 2","accent")} ${esc(t)}</div>`:"";};
 
 /* ---- sub coordination ---- */
 function vCoord(){
@@ -1322,6 +1374,7 @@ function wireAuto(v){
     else{x.s=a==="approve"?"approved":"rejected";x.at=Date.now();qEdit=null;}
     s[id]=x;store.set("cca-app-q",s);redraw();
   });
+  if(v==="inbox"){$("#ibf").onchange=e=>{ibF=e.target.value;redraw();};document.querySelectorAll("[data-ib]").forEach(b=>b.onclick=()=>{const m=store.get("cca-app-inbox",{}),k=b.dataset.ib;if(m[k])delete m[k];else m[k]=1;store.set("cca-app-inbox",m);redraw();});}
   if(v==="approvals"){$("#qf").onchange=e=>{qFilter=e.target.value;redraw();};$("#qreset").onclick=resetAuto;}
   if(v==="pay") document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const k=b.dataset.b,s=k==="reset"?{}:{...getBatch(),[k]:Date.now()};store.set("cca-app-batch",s);redraw();});
   if(v==="log"){
@@ -1618,9 +1671,9 @@ function vSInsp(){
 function vSignin(){
   const cur=getRole()||{}, subs=VENDORS.filter(v=>LOOK.some(l=>l.v===v.id)||PUNCH.some(x=>x.v===v.id));
   return `<div class="signlogo"><img src="${LOGO_FULL}" alt="Construction Command AI" width="440" height="351"></div><div class="ph"><div><h1>Sign in</h1><p>One set of job records, four sign-ins. The owner, the lender, the builder's team and each subcontractor see only their own slice. Pick one to see what that person sees.</p></div><div class="toolbar"><span class="stamp">SAMPLE SIGN-IN · NO PASSWORD</span><button class="btn sm" id="resetall" type="button">Reset sample data</button></div></div>
-  <div class="roles">${Object.entries(ROLES).map(([k,r])=>`<div class="frame role ${cur.r===k?"cur":""}"><div><h3>${r.n}</h3><div class="org">${esc(k==="sub"?"A trade partner of "+COMPANY:r.org)} · ${esc(r.who)}</div></div><p>${r.d}</p><ul>${r.sees.map(s=>`<li>${s}</li>`).join("")}</ul>${k==="sub"?`<select id="subpick" aria-label="Subcontractor company">${subs.map(v=>`<option value="${v.id}" ${v.id===(cur.v||"v6")?"selected":""}>${esc(v.name)} · ${esc(v.trade)}</option>`).join("")}</select>`:""}<button class="btn on" data-role="${k}">Sign in as ${r.n}</button></div>`).join("")}</div>
+  <div class="roles">${Object.entries(ROLES).map(([k,r])=>`<div class="frame role ${cur.r===k?"cur":""}"><div><h3>${r.n}</h3><div class="org">${esc(k==="sub"?"A trade partner of "+COMPANY:r.org)} · ${esc(r.who)}</div>${k==="gc"?"":`<div class="chips" style="margin-top:6px">${chip("Phase 2 · after the pilot","accent")}</div>`}</div><p>${r.d}</p><ul>${r.sees.map(s=>`<li>${s}</li>`).join("")}</ul>${k==="sub"?`<select id="subpick" aria-label="Subcontractor company">${subs.map(v=>`<option value="${v.id}" ${v.id===(cur.v||"v6")?"selected":""}>${esc(v.name)} · ${esc(v.trade)}</option>`).join("")}</select>`:""}<button class="btn on" data-role="${k}">Sign in as ${r.n}</button></div>`).join("")}</div>
   <div class="empty" style="text-align:left">This sample has no real accounts, so there is no password and the filtering happens in your browser. In a live build each person signs in with their own email, and the server sends them only their own slice.</div>
-  <div class="signcta">Want one built around your own jobs? <a href="${SITE_URL}#contact">Book a 20-minute walkthrough</a> or <a href="${SITE_URL}">see how it works</a>.</div>`;
+  <div class="signcta">Want one built around your own jobs? <a href="${SITE_URL}#contact">Book a 15-minute walkthrough</a> or <a href="${SITE_URL}">see how it works</a>.</div>`;
 }
 function vDenied(v){
   const r=ROLES[RK()];
@@ -2413,6 +2466,7 @@ function vaAnswer(raw){
     return {say,html:`<b>${r==="gc"?"Sub change orders":"Your change orders"}</b><ul>${list.map(c=>`<li>${c.id} · ${r==="gc"?esc(V[c.v].name)+", ":""}${esc(P[c.p].name)}: ${esc(c.desc)}, ${$$(c.amt)}, ${esc(c.status.toLowerCase())}</li>`).join("")}</ul><a href="${r==="gc"?"#pay":"#home"}">${r==="gc"?"Open sub payments":"Open your work"} →</a>`};
   }
   if(r==="gc"){
+    if(has(/\b(inbox|e-?mails?)\b/)){const M=inboxMail(), o=inboxOpen(), dr=M.filter(m=>m.q&&!(qState()[m.q]||{}).s);return {say:`${plur(M.length,"email")} sorted. ${o.length?`${o.length} ${o.length===1?"needs":"need"} a person`:"None need a person"}, and ${dr.length} drafted ${dr.length===1?"reply is":"replies are"} waiting for your OK.`,html:`<b>Office inbox</b><ul>${o.map(m=>`<li>${esc(m.from)}: ${esc(m.subj)}<span>Needs ${esc(who(m.who))}</span></li>`).join("")}${dr.map(m=>`<li>${esc(m.from)}: ${esc(m.subj)}<span>Reply drafted</span></li>`).join("")}</ul><a href="#inbox">Open the office inbox →</a>`};}
     if(has(/double.?book|over.?book|stretched|too many jobs/)){const {load}=actFlags(), ov=VENDORS.filter(v=>(load[v.id]||[]).some(n=>n>(CAP[v.id]||8)));return ov.length?{say:`${plur(ov.length,"sub")} ${ov.length===1?"is":"are"} double-booked in the next three weeks: ${ov.map(v=>v.name).join(" and ")}.`,html:`<b>Double-booked subs</b><ul>${ov.map(v=>`<li>${esc(v.name)}<span>Needs up to ${Math.max(...load[v.id])} workers on its busiest day; fields ${CAP[v.id]||8}</span></li>`).join("")}</ul><a href="#trades">Open sub schedules →</a>`}:{say:"No sub is double-booked in the next three weeks.",html:"No sub is double-booked in the next three weeks."};}
     const ven=vaVen(q)[0];
     if(ven){const {load}=actFlags(), ov=(load[ven.id]||[]).some(n=>n>(CAP[ven.id]||8)), nx=ACTS.filter(a=>a.v===ven.id&&inWin(a)).sort((a,b)=>aS(a)-aS(b))[0], jn=(ven.jobs||[]).map(id=>P[id].name), it=S.flatMap(s=>s.items.filter(i=>(i.t+" "+i.s).includes(ven.name))), nxt=nx?`${nx.act} at ${P[nx.p].name}, ${aS(nx)<0?"under way now":dw(nx.off)}`:"";

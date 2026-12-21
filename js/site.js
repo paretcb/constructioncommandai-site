@@ -47,7 +47,7 @@
     var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
     var list = el("div", "contact-list");
     if (booking) {
-      var b = el("a", "btn btn-solid", "Book a 20-minute walkthrough");
+      var b = el("a", "btn btn-solid", "Book a 15-minute walkthrough");
       b.href = booking; b.target = "_blank"; b.rel = "noopener";
       list.appendChild(b);
     }

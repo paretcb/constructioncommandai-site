@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only this site's own files may run, and the page may only talk to the one database address. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://lipbncdwoyiqzhkmllxn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Construction Command AI</title>
+<link rel="icon" type="image/png" href="brand.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="preview" class="preview" hidden>LOCAL PREVIEW. Made-up data from a stand-in server on this PC. This is not the live database.</div>
+
+<main id="signin" class="signin" hidden>
+  <form id="signin-form" class="frame" novalidate>
+    <div class="fh"><h2>Command center</h2><div class="r"><span class="chip accent">Secure sign-in</span></div></div>
+    <div class="fb">
+      <div class="signlogo"><img src="brand.png" alt=""><b>Construction<br>Command AI</b></div>
+      <h1>Sign in</h1>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button id="signin-btn" class="btn primary" type="submit">Sign in</button>
+      <p id="signin-msg" class="msg" role="alert"></p>
+      <p class="fine">Accounts are set up for you by Construction Command AI. There is no public sign-up.</p>
+    </div>
+  </form>
+</main>
+
+<div id="shell" class="shell" hidden>
+  <aside class="rail">
+    <a class="brand" href="#today" aria-label="Construction Command AI home">
+      <img src="brand.png" alt="">
+      <div><b>Construction<br>Command<br>AI</b><span id="company"></span></div>
+    </a>
+    <nav class="nav" id="nav" aria-label="Pages">
+      <div class="sep">Command</div>
+      <a href="#today">Today <i id="n-today"></i></a>
+      <a href="#jobs">Jobs <i id="n-jobs"></i></a>
+      <div class="sep">Compliance</div>
+      <a href="#permits">Permits &amp; inspections <i id="n-permits"></i></a>
+    </nav>
+    <div class="railnote"><b>Construction Command AI</b><br>Your private command center.<br><span id="railrole"></span></div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div class="live"><span id="livetext">Connected to your database</span></div>
+      <div class="topr"><span class="who" id="who"></span><span class="clock" id="clock"></span>
+        <button class="btn sm" id="theme" type="button">Light</button>
+        <button class="btn sm" id="signout" type="button">Sign out</button></div>
+    </div>
+    <div class="sample" id="samplebar" hidden><b>Sample company</b> The builder, jobs and permits here are made up. The sign-in and the database behind it are real.</div>
+    <main id="main" class="view" tabindex="-1"></main>
+    <footer class="foot">Automatic checks read each office's free public data and are usually a day behind. Plan-review comments, inspection requests and fees are not public and stay with your project manager.</footer>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
