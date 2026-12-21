@@ -483,3 +483,17 @@ td>a:not([class]),.r>a{display:inline-block;padding-block:4px}
 .wsdlg fieldset.wsjobs legend{font-size:12px;color:var(--dim);padding:0 4px}
 @media (max-width:520px){.wsdlg fieldset.wsjobs{grid-template-columns:1fr}}
 @media print{.wsbar,.wspreview{display:none!important}}
+/* 2026-12-21: the side menu was hard to read (grey on near-black). Brighter labels, a solid panel behind
+   them, clearer section headings and counts, and a stronger "you are here" row. Colours come from the
+   theme, so the light theme follows. Sizes only change on wide screens, where the menu is a column. */
+.rail{background:var(--p2);border-right-color:var(--line2)}
+.nav a{color:color-mix(in srgb,var(--fg) 88%,var(--dim));font-weight:700}
+.nav a:hover{color:var(--fg);background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.nav a.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 20%,transparent);border-left-width:3px}
+.nav a i{color:var(--dim);font-weight:600}
+.nav a i.bad{color:var(--bad)}
+.nav .sep{color:var(--ac);opacity:.85;border-top:1px solid var(--line2);margin-top:8px}
+.brand span{color:var(--dim)}
+.railnote{color:var(--dim)}
+.railnote b{color:var(--fg)}
+@media (min-width:1000px){.nav a{font-size:14px;padding-block:8px}.nav a i{font-size:12px}.nav .sep{font-size:11px}}
