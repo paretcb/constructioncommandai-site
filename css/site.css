@@ -92,12 +92,12 @@ h3 { font-size: 1.22rem; line-height: 1.2; letter-spacing: -.012em; }
 .nav { display: flex; gap: 4px; margin-left: auto; }
 .nav a { display: flex; align-items: center; min-height: 44px; padding: 0 13px; font-family: var(--head); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--steel-light); white-space: nowrap; }
 .nav a:hover { color: var(--concrete); box-shadow: inset 0 -3px 0 var(--orange); }
-/* client sign-in: an orange box that stays in the top bar at every width (it is not inside the fold-away menu) */
-.head-signin { flex: none; white-space: nowrap; }
-/* between the fold-away menu and a wide screen there is no room for two boxes: the booking box steps aside (the hero has it) */
+/* client sign-in: a quiet link at the end of the menu, set apart by a thin divider. The booking box stays the one orange box at every size. */
+.nav a.nav-signin { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--line-soft); font-weight: 600; }
 .head-cta { flex: none; white-space: nowrap; }
-@media (min-width: 1021px) and (max-width: 1380px) { .head-cta { display: none; } }
-@media (min-width: 1021px) and (max-width: 1100px) { .nav a { padding: 0 8px; } .head-in { gap: 14px; } }
+@media (min-width: 1021px) and (max-width: 1300px) { .nav a { padding: 0 7px; font-size: .74rem; } .nav a.nav-signin { margin-left: 4px; padding-left: 10px; } .head-in { gap: 12px; } }
+/* no room for a sixth link here; the footer still has "Client sign in" */
+@media (min-width: 1021px) and (max-width: 1140px) { .nav a.nav-signin { display: none; } }
 .menu-btn { display: none; width: 46px; height: 46px; background: none; border: 0; box-shadow: inset 0 0 0 2px var(--line); align-items: center; justify-content: center; }
 .menu-btn .ic { width: 22px; height: 22px; }
 .menu-btn .ic-shut { display: none; }
@@ -112,6 +112,7 @@ h3 { font-size: 1.22rem; line-height: 1.2; letter-spacing: -.012em; }
   .js .site-head.is-open .nav { display: flex; }
   .nav a { min-height: 52px; padding: 0 4px; font-size: .92rem; border-bottom: 1px solid var(--line-soft); }
   .nav a:last-child { border-bottom: 0; }
+  .nav a.nav-signin { margin-left: 0; padding-left: 4px; border-left: 0; }
   html:not(.js) .site-head { position: static; }
   html:not(.js) .head-in { height: auto; flex-wrap: wrap; padding-top: 12px; padding-bottom: 8px; }
   html:not(.js) .nav { position: static; flex-direction: row; flex-wrap: wrap; width: 100%; box-shadow: none; border: 0; padding: 0; }
@@ -122,8 +123,7 @@ h3 { font-size: 1.22rem; line-height: 1.2; letter-spacing: -.012em; }
   :root { --head-h: 60px; }
   .logo img { height: 30px; }
   .head-cta { display: none; }
-  .head-signin { margin-left: auto; padding: 0 14px; }
-  .menu-btn { margin-left: 0; }
+  .menu-btn { margin-left: auto; }
 }
 
 /* ---------- hero ---------- */
