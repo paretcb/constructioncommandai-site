@@ -451,7 +451,7 @@ td>a:not([class]),.r>a{display:inline-block;padding-block:4px}
 
 
 /* ============ signed-in app only (platform/workspace/src/extra.css) ============ */
-#shell[hidden],#signin[hidden],#loading[hidden],#preview[hidden],#samplebar[hidden],.wsbar [hidden],#loading [hidden]{display:none!important}
+#shell[hidden],#signin[hidden],#loading[hidden],#preview[hidden],.wsbar [hidden],#loading [hidden]{display:none!important}
 .wspreview{background:var(--warn);color:#1a1400;font-weight:600;font-size:13px;text-align:center;padding:5px 12px}
 .wssignin{min-height:100%;display:grid;place-items:center;padding:20px}
 .wssignin .frame{width:100%;max-width:420px}

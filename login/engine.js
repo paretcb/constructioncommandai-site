@@ -363,7 +363,7 @@ function morningBrief(){
       <li><b>Waiting on you:</b> <a href="#approvals">${openQ().length} drafts in the approval queue</a>, including a frozen bank-change request and this week's sub payment batch.</li>
       <li><b>Money:</b> ${pend.length} change orders pending (${$$(sum(pend,c=>c.amt))}); one owner payment is late at Ashburn.</li>
     </ul>
-    <div class="by">AI morning brief · built at 6:00 AM from the schedule, inspections, email, weather and accounting · sample</div></div>`;
+    <div class="by">AI morning brief · built at 6:00 AM from the schedule, inspections, email, weather and accounting</div></div>`;
 }
 
 /* ============ VIEWS ============ */
@@ -408,6 +408,7 @@ function vJob(id){
   const max=Math.max(p.revised,p.budget);
   return `<div class="ph"><div><div class="small"><a href="#jobs">← Jobs</a></div><h1>${esc(p.name)}</h1><p>${esc(p.type)} · ${esc(p.addr)} · ${esc(p.client)}</p></div><div class="chips">${chip(PHASES[p.cur],"accent")}${healthChip(p.health)}${p.hand?chip("Added by hand"):""}<button class="btn sm" type="button" data-ws="editjob" data-id="${p.id}">Edit job</button></div></div>
   ${stats([["Revised contract",$M(p.revised),`${$M(p.coApproved)} approved COs`],["Complete",pctf(p.pct),`${PHASES[p.cur]} phase`],["Forecast finish",fd(p.forecast),D(p.forecast).getFullYear()+" · "+(p.slip?`${p.slip} days behind baseline`:"on baseline")],["Projected margin",pctf(p.margin),`${$M(p.revised-p.budget)} on budget`],["Over/(under) billed",$M(p.overUnder),p.overUnder>=0?"billed ahead of work":"billed behind work"],["On site today",p.crew,`${p.vendors.length} subs on this job`]])}
+  ${frame("Schedule",`<div class="gantt" id="jobgantt">${ganttSVG(p)}</div><div class="mapnote">Bars are this job's phases; the red or yellow tail is forecast slip against the baseline finish; diamonds are inspections. Dates and details are in the phase timeline and lookahead below.</div>`,PHASES.map((n,i)=>p.phases[i]?`<span class="chip"><i class="dot" style="background:${phColor(i)}"></i>${n}</span>`:"").join(""),"")}
   <div class="split"><div class="grid">
     ${frame("Status",`<div class="fb"><dl class="kv"><dt>Where it stands</dt><dd>${esc(p.why)}</dd><dt>Project manager</dt><dd>${esc(who(p.pm))}</dd><dt>Superintendent</dt><dd>${esc(who(p.sup))}</dd><dt>Started</dt><dd class="num">${fdy(p.start)}</dd><dt>Baseline finish</dt><dd class="num">${fdy(p.finish)}</dd><dt>Forecast finish</dt><dd class="num">${fdy(p.forecast)}</dd></dl></div>`)}
     ${frame("Phase timeline",`<div class="tw"><table><thead><tr><th>Phase</th><th>Start</th><th>Finish</th><th class="n">Days</th><th>Status</th></tr></thead><tbody>${p.phases.map((r,i)=>r?`<tr><td><span class="dot" style="background:${phColor(i)}"></span> ${PHASES[i]}</td><td class="num">${fd(r[0])}</td><td class="num">${fd(r[1])}</td><td class="n">${r[1]-r[0]}</td><td>${i<p.cur?chip("Done","ok"):i===p.cur?chip("Current","accent"):chip("Upcoming")}</td></tr>`:`<tr><td class="mute">${PHASES[i]}</td><td colspan="4" class="mute">Not in scope</td></tr>`).join("")}</tbody></table></div>`)}
@@ -428,13 +429,14 @@ function vJob(id){
     ${frame("Open items",its.length?`<div class="items">${its.map(itemRow).join("")}</div>`:`<div class="fb"><div class="empty">No open items.</div></div>`,`<a href="#items">All items →</a>`)}
   </div></div>`;
 }
-function ganttSVG(){
-  const g0=Math.min(...PROJECTS.map(p=>p.start))-14, g1=Math.max(...PROJECTS.map(p=>p.forecast))+21, px=1.15, L=230, RH=38, top=30;
-  const W=L+(g1-g0)*px+20, H=top+PROJECTS.length*RH+10, X=d=>L+(d-g0)*px;
+function ganttSVG(only){
+  const JOBS=only?[only]:PROJECTS;   /* one job: the same chart, stretched to use the width */
+  const g0=Math.min(...JOBS.map(p=>p.start))-14, g1=Math.max(...JOBS.map(p=>p.forecast))+21, px=only?Math.min(3,Math.max(1.15,880/(g1-g0))):1.15, L=230, RH=38, top=30;
+  const W=L+(g1-g0)*px+20, H=top+JOBS.length*RH+10, X=d=>L+(d-g0)*px;
   let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   const m=new Date(D(g0)); m.setDate(1); m.setMonth(m.getMonth()+1);
   while(m<=D(g1)){const d=Math.round((m-T0)/864e5),x=X(d);s+=`<line x1="${x}" x2="${x}" y1="${top-8}" y2="${H}" stroke="var(--line)"/><text class="gl" x="${x+3}" y="${top-12}">${m.getMonth()===0?m.getFullYear():m.toLocaleDateString("en-US",{month:"short"}).toUpperCase()}</text>`;m.setMonth(m.getMonth()+1);}
-  PROJECTS.forEach((p,i)=>{
+  JOBS.forEach((p,i)=>{
     const y=top+i*RH;
     s+=`<rect x="0" y="${y}" width="${W}" height="${RH}" fill="${i%2?"transparent":"var(--p2)"}" opacity=".5"/>`;
     s+=`<text class="rowlab" x="10" y="${y+16}" data-go="#job-${p.id}">${esc(p.name)}</text><text class="sub" x="10" y="${y+30}">${p.key} · ${pctf(p.pct)} · ${PHASES[p.cur]}</text>`;
@@ -492,7 +494,7 @@ function getItems(){return store.get("ccc-items",SEED_ITEMS);}
 function itemRow(i){const late=!i.done&&i.due<0;return `<div class="it ${i.done?"done":""}"><input type="checkbox" data-id="${i.id}" ${i.done?"checked":""} aria-label="Done"><div><div class="tx">${esc(i.t)}</div><div class="meta">${chip(P[i.p]?P[i.p].key:"—")}${chip(who(i.who))}${chip(i.pri,i.pri==="High"?"bad":i.pri==="Medium"?"warn":"")}</div></div><div class="num small ${late?"neg":i.due<=1&&!i.done?"wb":"dim"}">${fd(i.due)}<div class="mute">${rel(i.due)}</div></div></div>`;}
 function vItems(){
   const it=getItems().sort((a,b)=>a.done-b.done||a.due-b.due);
-  return `<div class="ph"><div><h1>Open items</h1><p>Who owes what, by when. Check items off or add new ones. Changes are saved to your command center.</p></div><button class="btn sm" id="reset">Reset sample</button></div>
+  return `<div class="ph"><div><h1>Open items</h1><p>Who owes what, by when. Check items off or add new ones. Changes are saved to your command center.</p></div><button class="btn sm" id="reset">Reset</button></div>
   ${frame("Open items",`<div class="items" id="itl">${it.map(itemRow).join("")}</div>
   <form class="add" id="addf"><input id="at" placeholder="New item…" required><select id="ap">${PROJECTS.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select><select id="aw">${Object.keys(PEOPLE).map(k=>`<option value="${k}">${esc(PEOPLE[k])}</option>`).join("")}</select><input id="ad" type="date" value="${D(3).toISOString().slice(0,10)}"><select id="apr"><option>High</option><option selected>Medium</option><option>Low</option></select><button class="btn" type="submit">Add</button></form>`,`${it.filter(i=>!i.done).length} open`)}`;
 }
@@ -509,7 +511,7 @@ function vAI(){
     ["Inbox triage","Continuous","Sorts PM email into RFIs, change orders, submittals, invoices and scheduling, and files attachments to the right job.","See what it did with each message in the Office inbox."]
   ];
   return `<div class="ph"><div><h1>AI at work</h1><p>What runs in the background and what it produced. Each automation runs at the level you set in <a href="#controls">Controls</a>. Payments and messages to county officials always wait for a person.</p></div><a class="btn sm" href="#approvals">Approval queue →</a></div>
-  <div class="split"><div class="grid">${frame("Automations",AUTOS.map(([n,w,d,o])=>`<div class="auto"><h4>${n}</h4>${chip(w,"accent")}<div class="w">${d}</div><div class="o">${o}</div></div>`).join(""),chip("Sample output"))}</div>
+  <div class="split"><div class="grid">${frame("Automations",AUTOS.map(([n,w,d,o])=>`<div class="auto"><h4>${n}</h4>${chip(w,"accent")}<div class="w">${d}</div><div class="o">${o}</div></div>`).join(""),chip("Typical output"))}</div>
   <div class="grid">${frame("Ask the command center",`<div class="qa"><div class="q">"Which subs are on site at Oak Hollow in the next two weeks, and is their paperwork current?"</div><div class="a">${wk.map(l=>{const v=V[l.v];return `<div>• <b>${esc(v.name)}</b> (${esc(v.trade)}), starts ${fd(l.off)}: ${coiState(v)==="bad"?`<span class="neg">insurance certificate expired ${fd(v.coi)}; don't let them mobilize</span>`:coiState(v)==="warn"?`<span class="wb">certificate expires ${fd(v.coi)}</span>`:"paperwork current"}${v.waiver===p3.id?`; <span class="wb">lien waiver missing</span>`:""}.</div>`;}).join("")}</div>
   <div class="q">"What should I raise with the Ashburn owner this week?"</div><div class="a">CO-08 steel escalation (${$$(62300)}) has been pending 16 days, pay app #5 (${$$(540000)}) is past due, and level-2 steel is 9 days behind. Suggested talking points are drafted in the owner report.</div></div>`)}
   ${frame("Connects to",`<div class="fb chips">${["Procore","Buildertrend","JobTread","QuickBooks","Sage 300","Foundation","Microsoft 365","Google Workspace","MS Project","Primavera P6","Smartsheet","CompanyCam","County permit portals","Weather service","Text messaging"].map(t=>chip(t)).join("")}</div><div class="mapnote">A live build connects to the tools you already use. Your data stays in your accounts.</div>`)}
@@ -550,7 +552,8 @@ const AUTOS=[
  ["wx","Field & schedule","Weather watch","Twice daily",0,3,"Flags pours, roofing and crane picks against rain, wind and temperature limits."],
  ["orep","Field & schedule","Weekly owner report","Fridays · 2:00 PM",1,3,"Drafts a one-page update per job: progress, photos, schedule, budget and decisions needed."],
  ["inbox","Office inbox","Office inbox: sort, file and draft replies","Every 15 minutes",1,2,"Sorts each email, files the attachments to the right job and drafts the routine replies. Money, contracts, disputes, owners and lenders always go to a person."],
- ["brief","Field & schedule","Morning brief","Daily · 6:00 AM",3,3,"Writes the brief at the top of the Overview. Internal only."]
+ ["brief","Field & schedule","Morning brief","Daily · 6:00 AM",3,3,"Writes the brief at the top of the Overview. Internal only."],
+ ["ask","Dispatch","Requests you give Dispatch","When you ask",1,2,"Writes the email or follow-up you ask for, out loud or typed. It waits in Approvals for a person."]
 ].map(([id,area,n,when,lvl,cap,d])=>({id,area,n,when,lvl,cap,d}));
 const AUTO=Object.fromEntries(AUTOS.map(a=>[a.id,a]));
 
@@ -560,7 +563,7 @@ const getPause=()=>store.get("ccc-pause",{all:false,jobs:[]});
 const isPaused=p=>{const s=getPause();return s.all||(!!p&&s.jobs.includes(p));};
 const qState=()=>store.get("ccc-q",{});
 const bankFrozen=v=>v==="v9"&&!(qState()["bank-v9"]||{}).s;
-const resetAuto=()=>{["ccc-q","ccc-lv","ccc-pause","ccc-batch"].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});qEdit=null;redraw();};
+const resetAuto=()=>{["ccc-q","ccc-vaq","ccc-lv","ccc-pause","ccc-batch"].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});qEdit=null;redraw();};
 
 /* ---- sub coordination ---- */
 /* the three activities the prepared messages talk about. The dates and the weather checks are read from the schedule, so a change made by hand on Sub schedules carries through */
@@ -770,6 +773,7 @@ function queue(){
   /* replies the email agent drafted: they wait here with everything else (see OFFICE INBOX) */
   inboxMail().filter(m=>m.q).forEach(m=>Q.push({id:m.q,auto:"inbox",sev:"",chan:"Email",appr:P[m.p].pm,p:m.p,to:m.from,yes:"Approve reply",title:`Reply to ${m.from}: ${m.subj}`,why:m.did,body:m.draft+sg(P[m.p].pm)}));
   if(coiState(V.v4)!=="bad"){const i=Q.findIndex(q=>q.id==="coi-v4");if(i>=0)Q.splice(i,1);}
+  store.get("ccc-vaq",[]).forEach(x=>Q.push(x));   /* drafts asked for through Dispatch */
   return Q;
 }
 const openQ=()=>{const s=qState();return queue().filter(q=>!(s[q.id]||{}).s);};
@@ -777,7 +781,7 @@ let qEdit=null, qFilter="";
 function qCard(q,st){
   const x=st[q.id]||{}, L=lv(q.auto), paused=isPaused(q.p);
   let acts;
-  if(x.s) acts=`${chip(x.s==="approved"?(q.yes||"Approved")+" · sample, nothing was sent":(q.no||"Rejected"),x.s==="approved"?"ok":"")}<button class="btn sm" data-q="${q.id}" data-a="undo">Undo</button>`;
+  if(x.s) acts=`${chip(x.s==="approved"?(q.yes||"Approved")+" · nothing was sent":(q.no||"Rejected"),x.s==="approved"?"ok":"")}<button class="btn sm" data-q="${q.id}" data-a="undo">Undo</button>`;
   else if(q.href) acts=`<a class="btn sm on" href="${q.href}">Review and approve →</a>`;
   else if(qEdit===q.id) acts=`<button class="btn sm on" data-q="${q.id}" data-a="save">Save changes</button><button class="btn sm" data-q="${q.id}" data-a="cancel">Cancel</button>`;
   else acts=`<button class="btn sm on" data-q="${q.id}" data-a="approve" ${paused?"disabled":""}>${esc(q.yes||"Approve & send")}</button>${q.noedit?"":`<button class="btn sm" data-q="${q.id}" data-a="edit">Edit</button>`}<button class="btn sm" data-q="${q.id}" data-a="reject">${esc(q.no||"Reject")}</button>${paused?`<span class="small neg">Outbound is paused</span>`:""}`;
@@ -790,9 +794,9 @@ function qCard(q,st){
 function vApprovals(){
   const Q=queue(), st=qState(), open=Q.filter(q=>!(st[q.id]||{}).s), done=Q.filter(q=>(st[q.id]||{}).s);
   const apprs=[...new Set(Q.map(q=>q.appr))], show=open.filter(q=>!qFilter||q.appr===qFilter);
-  return `<div class="ph"><div><h1>Approvals</h1><p>Everything the AI has prepared that needs a person: what it wants to send, to whom, and why. Approve, edit or reject. In this sample nothing is actually sent; your choices are saved in this browser.</p></div>
-    <div class="toolbar"><select id="qf" aria-label="Approver"><option value="">All approvers</option>${apprs.map(a=>`<option value="${esc(a)}" ${a===qFilter?"selected":""}>${esc(who(a))}</option>`).join("")}</select><button class="btn sm" id="qreset">Reset sample</button></div></div>
-  ${stats([["Waiting",open.length,`${apprs.filter(a=>open.some(q=>q.appr===a)).length} approvers`],["Urgent",open.filter(q=>q.sev==="bad").length,"blocks work or money"],["To officials",open.filter(q=>q.official).length,"always read by a person"],["Money",open.filter(q=>AUTO[q.auto].area==="Payments").length,"never above Level 2"],["Handled",done.length,"in this sample session"]])}
+  return `<div class="ph"><div><h1>Approvals</h1><p>Everything the AI has prepared that needs a person: what it wants to send, to whom, and why. Approve, edit or reject. Nothing is actually sent from here yet; your choices are saved to your command center.</p></div>
+    <div class="toolbar"><select id="qf" aria-label="Approver"><option value="">All approvers</option>${apprs.map(a=>`<option value="${esc(a)}" ${a===qFilter?"selected":""}>${esc(who(a))}</option>`).join("")}</select><button class="btn sm" id="qreset">Reset</button></div></div>
+  ${stats([["Waiting",open.length,`${apprs.filter(a=>open.some(q=>q.appr===a)).length} approvers`],["Urgent",open.filter(q=>q.sev==="bad").length,"blocks work or money"],["To officials",open.filter(q=>q.official).length,"always read by a person"],["Money",open.filter(q=>AUTO[q.auto].area==="Payments").length,"never above Level 2"],["Handled",done.length,"so far"]])}
   ${apprs.filter(a=>show.some(q=>q.appr===a)).map(a=>{const l=show.filter(q=>q.appr===a);return frame(who(a),l.map(q=>qCard(q,st)).join(""),`${l.length} waiting`);}).join("")||`<div class="empty">Nothing is waiting for approval.</div>`}
   ${done.length?frame("Handled",done.map(q=>qCard(q,st)).join(""),`${done.length} · also in the activity log`):""}`;
 }
@@ -830,14 +834,14 @@ function vInbox(){
       <div class="w"><b>${esc(m.subj)}</b> · "${esc(m.t)}"</div><div class="o">${esc(m.did)}${m.files?`<ul class="ibf">${m.files.map(x=>`<li>${esc(x.folder)} / ${esc(x.n)}</li>`).join("")}</ul>`:""}</div>
       ${m.k==="person"?`<div class="w">For: <b>${esc(who(m.who))}</b> ${ibDone(m)?chip("Handled","ok"):""}${m.bank?"":` <button class="btn sm" data-ib="${m.id}">${ibDone(m)?"Undo":"Mark handled"}</button>`}</div>`:""}
       ${m.href?`<div class="w"><a href="${m.href[0]}">${m.href[1]} →</a></div>`:""}${q?`<div style="grid-column:1/-1">${qCard(q,st)}</div>`:""}</div>`;};
-  return `<div class="ph"><div><h1>Office inbox</h1><p>What the email agent did with the office mailbox. It sorts every message, files the attachments to the right job and drafts the routine replies. It never sends, deletes or archives anything.</p></div><span class="stamp">SAMPLE EMAILS · ${dw(CD).toUpperCase()}</span></div>
+  return `<div class="ph"><div><h1>Office inbox</h1><p>What the email agent did with the office mailbox. It sorts every message, files the attachments to the right job and drafts the routine replies. It never sends, deletes or archives anything.</p></div><span class="stamp">NO MAILBOX CONNECTED · ${dw(CD).toUpperCase()}</span></div>
   ${stats([["Emails sorted",M.length,"since 6:00 AM"],["Need a person",inboxOpen().length,"no reply drafted"],["Replies drafted",n("reply"),"waiting for your OK"],["Files put away",files.length,"named and filed by job"],["To other agents",n("draw")+n("permit"),`${n("draw")} draw · ${n("permit")} permit`]])}
   <div class="split"><div class="grid">
   ${frame("Every message, and where it went",`<div class="fb toolbar"><select id="ibf" aria-label="Show"><option value="">All messages</option>${Object.entries(IBK).map(([k,v])=>`<option value="${k}" ${ibF===k?"selected":""}>${v[0]} (${n(k)})</option>`).join("")}</select></div>`+(show.map(card).join("")||`<div class="empty">No messages of this kind.</div>`),`${show.length} of ${M.length}`)}
   </div><div class="grid">
   ${frame("Always left for a person",`<ol class="rules"><li>Anything about money, prices, contracts or a dispute.</li><li>Every message from an owner or a lender.</li><li>Any request to change bank details.</li><li>Anything it is not sure about. It asks instead of guessing.</li></ol>`)}
   ${frame("Filed today",`<div class="tw"><table><thead><tr><th>Job</th><th>Folder</th></tr></thead><tbody>${files.map(x=>`<tr><td>${pLink(x.p)}</td><td>${esc(x.folder)}</td></tr>`).join("")}</tbody></table></div><div class="mapnote">Every job has the same folders, and every file the same kind of name: job, type, company, date. The client's own files are never moved, renamed or deleted.</div>`)}
-  ${frame("How it works in a live pilot",`<div class="fb small">It reads the one office mailbox you choose, after your email admin approves the connection. Drafts wait in Approvals. A person on your team sends them. These emails are samples; no mailbox is connected to this page.</div>`)}
+  ${frame("How it works in a live pilot",`<div class="fb small">It reads the one office mailbox you choose, after your email admin approves the connection. Drafts wait in Approvals. A person on your team sends them. No mailbox is connected to this page yet, so the emails shown are built in.</div>`)}
   </div></div>`;
 }
 
@@ -878,7 +882,7 @@ function vPay(){
   ${scoFrame()}
   ${docDrop("pay")}
   <div class="split">
-  ${frame("Payment batch",`<div class="fb" style="display:flex;flex-direction:column;gap:10px"><dl class="kv"><dt>Payments</dt><dd class="num">${ok.length} subs · ${$$(tot)}</dd><dt>Prepared in</dt><dd>QuickBooks bill pay (your account)</dd><dt>First approval</dt><dd>${b.office?chip("Office / AP approved","ok"):chip("Waiting for Office / AP","warn")}</dd>${need2?`<dt>Second approval</dt><dd>${b.owner?chip("Principal approved","ok"):chip("Waiting for the Principal","warn")} <span class="small dim">${big.length} payment${big.length===1?"":"s"} over ${$$(PAYLIMIT)}: ${big.map(r=>esc(r.ven.name)).join(", ")}</span></dd>`:""}<dt>Status</dt><dd>${released?chip("Released by two people · sample, no money moved","ok"):chip("Prepared, not released","accent")}</dd></dl>
+  ${frame("Payment batch",`<div class="fb" style="display:flex;flex-direction:column;gap:10px"><dl class="kv"><dt>Payments</dt><dd class="num">${ok.length} subs · ${$$(tot)}</dd><dt>Prepared in</dt><dd>QuickBooks bill pay (your account)</dd><dt>First approval</dt><dd>${b.office?chip("Office / AP approved","ok"):chip("Waiting for Office / AP","warn")}</dd>${need2?`<dt>Second approval</dt><dd>${b.owner?chip("Principal approved","ok"):chip("Waiting for the Principal","warn")} <span class="small dim">${big.length} payment${big.length===1?"":"s"} over ${$$(PAYLIMIT)}: ${big.map(r=>esc(r.ven.name)).join(", ")}</span></dd>`:""}<dt>Status</dt><dd>${released?chip("Released by two people · no money moved","ok"):chip("Prepared, not released","accent")}</dd></dl>
     <div class="acts toolbar">${released?"":`<button class="btn on" data-b="office" ${b.office||paused?"disabled":""}>Approve as Office / AP</button>${need2?`<button class="btn on" data-b="owner" ${b.owner||!b.office||paused?"disabled":""}>Approve as Principal</button>`:""}`}${b.office||b.owner?`<button class="btn" data-b="reset">Undo</button>`:""}${paused?`<span class="small neg">Outbound is paused</span>`:""}</div>
     <div class="small dim">${bankFrozen("v9")?`Marrowgate Drywall is out of this batch until someone <a href="#approvals">verifies the bank change by phone</a>.`:"Marrowgate Drywall's bank change request has been dealt with, so their payment is back in the batch."}</div></div>`,chip(`Level ${lv("batch")} · ${LV[lv("batch")]}`))}
   ${frame("Rules the system cannot break",`<ol class="rules"><li>It never holds bank or card numbers and has no permission to release money.</li><li>A request to change a vendor's bank details freezes that vendor until a person calls a number already on file.</li><li>Above ${$$(PAYLIMIT)} per payment, two people approve.</li><li>No payment on an extra without a signed change order.</li><li>Lien waiver forms are your attorney's forms. The system fills in the names, dates and amounts.</li></ol>`)}
@@ -962,10 +966,10 @@ function actLog(){
   a(fri,845,"Email",null,"8 owners","Weekly owner reports sent after review","Project managers");
   [[30,"30 days before expiry"],[14,"14 days before expiry"],[3,"3 days before expiry"]].forEach(([n,l])=>a(wkb(V.v4.coi-n),545,"Email","p3","Quenbury Framing and their agent",`Insurance renewal request (${l})`,"Office / AP"));
   const st=qState(), Q=queue();
-  Q.forEach(q=>{const x=st[q.id];if(!x||!x.s)return;const d=new Date(x.at);a(Math.round((new Date(d).setHours(0,0,0,0)-T0)/864e5),d.getHours()*60+d.getMinutes(),q.chan,q.p,q.to,`${x.s==="approved"?(q.yes||"Approved and sent"):(q.no||"Rejected")}: ${q.title} (sample, nothing sent)`,who(q.appr));});
+  Q.forEach(q=>{const x=st[q.id];if(!x||!x.s)return;const d=new Date(x.at);a(Math.round((new Date(d).setHours(0,0,0,0)-T0)/864e5),d.getHours()*60+d.getMinutes(),q.chan,q.p,q.to,`${x.s==="approved"?(q.yes||"Approved and sent"):(q.no||"Rejected")}: ${q.title} (nothing sent)`,who(q.appr));});
   if(portalRun()){const d=new Date(portalRun());a(0,d.getHours()*60+d.getMinutes(),"Portal",null,`${PERMITS.length} permit records, ${JORD.length} jurisdictions`,`Permit portals checked on request. ${PORTALEV.filter(e=>e.k==="now").length} status changes found and posted to the daily digest`,RULE);}
-  const b=getBatch(); ["office","owner"].forEach(k=>{if(b[k]){const d=new Date(b[k]);a(0,d.getHours()*60+d.getMinutes(),"Payment",null,"Bill-pay system",`Payment batch approved by ${who(k)} (sample, no money moved)`,who(k));}});
-  getSched().log.forEach(e=>{if(!e||!e.t||!e.txt)return;const d=new Date(e.t);a(Math.round((new Date(d).setHours(0,0,0,0)-T0)/864e5),d.getHours()*60+d.getMinutes(),"Schedule",P[e.p]?e.p:null,e.to||"Nobody yet",`${e.txt} (sample, no notice sent)`,e.by||who("dana"));});
+  const b=getBatch(); ["office","owner"].forEach(k=>{if(b[k]){const d=new Date(b[k]);a(0,d.getHours()*60+d.getMinutes(),"Payment",null,"Bill-pay system",`Payment batch approved by ${who(k)} (no money moved)`,who(k));}});
+  getSched().log.forEach(e=>{if(!e||!e.t||!e.txt)return;const d=new Date(e.t);a(Math.round((new Date(d).setHours(0,0,0,0)-T0)/864e5),d.getHours()*60+d.getMinutes(),"Schedule",P[e.p]?e.p:null,e.to||"Nobody yet",`${e.txt} (no notice sent)`,e.by||who("dana"));});
   return L.sort((x,y)=>y.off-x.off||y.m-x.m);
 }
 function vLog(){
@@ -978,10 +982,10 @@ function vLog(){
 /* ---- controls ---- */
 function vControls(){
   const ps=getPause(), areas=[...new Set(AUTOS.map(a=>a.area))];
-  return `<div class="ph"><div><h1>Controls</h1><p>You decide how much each automation does on its own, who approves what, and when the system may contact people. One switch stops everything. Changes here are saved in this browser for the sample.</p></div><button class="btn sm" id="creset">Reset sample</button></div>
+  return `<div class="ph"><div><h1>Controls</h1><p>You decide how much each automation does on its own, who approves what, and when the system may contact people. One switch stops everything. Changes here are saved to your command center.</p></div><button class="btn sm" id="creset">Reset</button></div>
   <div class="split"><div class="grid">
   ${frame("Pause switch",`<div class="fb" style="display:flex;flex-direction:column;gap:10px"><div class="checks"><label><input type="checkbox" id="pall" ${ps.all?"checked":""}> <b>Pause all outbound messages and calls, company-wide</b></label></div><div class="small dim">Or pause one job, for example during a dispute or after an incident:</div><div class="checks">${PROJECTS.map(p=>`<label><input type="checkbox" class="pj" value="${p.id}" ${ps.jobs.includes(p.id)?"checked":""}> ${p.key}</label>`).join("")}</div><div class="small dim">While paused, the AI keeps reading and drafting. Nothing goes out and nothing can be approved for sending. The phone line still answers and still transfers emergencies.</div></div>`,ps.all||ps.jobs.length?chip("Paused","bad"):chip("Running","ok"))}
-  ${frame("How much each automation does on its own",`<div class="tw"><table><thead><tr><th>Automation</th><th>Runs</th><th>Level</th></tr></thead><tbody>${areas.map(ar=>`<tr class="grp"><td colspan="3">${esc(ar)}</td></tr>`+AUTOS.filter(a=>a.area===ar).map(a=>`<tr><td><b>${esc(a.n)}</b><div class="mute small">${esc(a.d)}</div></td><td class="small" style="white-space:nowrap">${esc(a.when)}</td><td><select class="lv" data-id="${a.id}" aria-label="Level for ${esc(a.n)}">${LV.map((l,i)=>`<option value="${i}" ${lv(a.id)===i?"selected":""} ${i>a.cap?"disabled":""}>${i} · ${l}</option>`).join("")}</select>${a.cap<3?`<div class="mute small">Locked at Level ${a.cap} or lower</div>`:""}</td></tr>`).join("")).join("")}</tbody></table></div>`,"Sample shows a client about 90 days in")}
+  ${frame("How much each automation does on its own",`<div class="tw"><table><thead><tr><th>Automation</th><th>Runs</th><th>Level</th></tr></thead><tbody>${areas.map(ar=>`<tr class="grp"><td colspan="3">${esc(ar)}</td></tr>`+AUTOS.filter(a=>a.area===ar).map(a=>`<tr><td><b>${esc(a.n)}</b><div class="mute small">${esc(a.d)}</div></td><td class="small" style="white-space:nowrap">${esc(a.when)}</td><td><select class="lv" data-id="${a.id}" aria-label="Level for ${esc(a.n)}">${LV.map((l,i)=>`<option value="${i}" ${lv(a.id)===i?"selected":""} ${i>a.cap?"disabled":""}>${i} · ${l}</option>`).join("")}</select>${a.cap<3?`<div class="mute small">Locked at Level ${a.cap} or lower</div>`:""}</td></tr>`).join("")).join("")}</tbody></table></div>`,"Starting levels: a client about 90 days in")}
   </div><div class="grid">
   ${frame("The four levels",`<div class="fb"><dl class="kv small">${LV.map((l,i)=>`<dt>${i} · ${l}</dt><dd>${LVD[i]}</dd>`).join("")}</dl><div class="small dim" style="margin-top:10px">Every automation starts at Level 1 for the first 30 days. Anything that moves money, and any message to an official, is locked at Level 2 or lower.</div></div>`)}
   ${frame("Who approves what",`<div class="tw"><table><tbody>
@@ -1068,7 +1072,7 @@ const SCN={
  ext:`<path d="M40 166 V52 H280 V166 M12 166 H308"/><path d="M40 90 H280 M40 128 H280"/><rect x="62" y="62" width="26" height="20"/><rect x="112" y="62" width="26" height="20"/><rect x="162" y="62" width="26" height="20"/><rect x="212" y="62" width="26" height="20"/><rect x="62" y="100" width="26" height="20"/><rect x="112" y="100" width="26" height="20"/><rect x="162" y="100" width="26" height="20"/><rect x="212" y="100" width="26" height="20"/><path d="M140 166 V138 H180 V166"/>`
 };
 let PHV=[];
-const photoSVG=ph=>`<svg viewBox="0 0 320 200" role="img" aria-label="Sample image: ${esc(ph.cap)}"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${SCN[ph.k]||SCN.site}</g><text x="10" y="190" class="pst">${esc(dw(wkb(ph.off)).toUpperCase())} · ${esc(ph.loc.toUpperCase())}</text><text x="310" y="18" text-anchor="end" class="pst">SAMPLE IMAGE</text></svg>`;
+const photoSVG=ph=>`<svg viewBox="0 0 320 200" role="img" aria-label="Drawing: ${esc(ph.cap)}"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${SCN[ph.k]||SCN.site}</g><text x="10" y="190" class="pst">${esc(dw(wkb(ph.off)).toUpperCase())} · ${esc(ph.loc.toUpperCase())}</text><text x="310" y="18" text-anchor="end" class="pst">DRAWING</text></svg>`;
 function photoGrid(list){
   return list.length?`<div class="photos">${list.map(ph=>{const i=PHV.push(ph)-1;return `<figure class="photo" data-ph="${i}" tabindex="0" role="button" aria-label="Enlarge photo: ${esc(ph.cap)}">${photoSVG(ph)}<figcaption><b>${esc(P[ph.p].key)} · ${dw(wkb(ph.off))} · ${esc(first(ph.by))}</b>${esc(ph.cap)}</figcaption></figure>`;}).join("")}</div><div class="mapnote">Drawn placeholders, not real photographs. A live build shows the dated, geotagged photos your crews already take.</div>`:`<div class="fb"><div class="empty">No photos yet.</div></div>`;
 }
@@ -1110,7 +1114,7 @@ function secBudget(id,r){
 function secCOs(id,r){
   const co=COS.filter(c=>c.p===id), dec=store.get("ccc-co",{});
   if(!co.length) return frame(`${P[id].name}: change orders`,`<div class="fb"><div class="empty">No change orders on this project.</div></div>`);
-  return frame(`${P[id].name}: change orders`,`<div class="tw"><table><thead><tr><th>No.</th><th>What changed</th><th class="n">Amount</th><th>Status</th><th>${r==="owner"?"Your decision":"Effect on the loan budget"}</th></tr></thead><tbody>${co.map(c=>`<tr><td class="num">${c.id}</td><td>${esc(c.desc)}<div class="mute small">Priced ${fd(c.off)}${c.status==="Pending"?` · waiting ${-c.off} days`:""}</div>${scoOwner(c)}</td><td class="n">${$$(c.amt)}</td><td>${chip(c.status,c.status==="Approved"?"ok":c.status==="Declined"?"":"warn")}${dec[c.id]?`<div class="mute small">Decided in this sample</div>`:""}</td><td>${r==="owner"?(c.status==="Pending"?`<div class="chips"><button class="btn sm on" data-co="${c.id}" data-d="Approved">Approve</button><button class="btn sm" data-co="${c.id}" data-d="Declined">Decline</button></div>`:dec[c.id]?`<button class="btn sm" data-co="${c.id}" data-d="">Undo</button>`:`<span class="mute small">Signed</span>`):`<span class="small">${c.status==="Approved"?"Moved from contingency into the contract":c.status==="Declined"?"None":"Would reduce contingency by "+$$(c.amt)}</span>`}</td></tr>`).join("")}</tbody></table></div>${r==="owner"?`<div class="mapnote">Approving here records your decision and tells the builder. It is saved to the command center. This is a preview, not the owner's own login.</div>`:""}`,`${co.filter(c=>c.status==="Pending").length} pending`);
+  return frame(`${P[id].name}: change orders`,`<div class="tw"><table><thead><tr><th>No.</th><th>What changed</th><th class="n">Amount</th><th>Status</th><th>${r==="owner"?"Your decision":"Effect on the loan budget"}</th></tr></thead><tbody>${co.map(c=>`<tr><td class="num">${c.id}</td><td>${esc(c.desc)}<div class="mute small">Priced ${fd(c.off)}${c.status==="Pending"?` · waiting ${-c.off} days`:""}</div>${scoOwner(c)}</td><td class="n">${$$(c.amt)}</td><td>${chip(c.status,c.status==="Approved"?"ok":c.status==="Declined"?"":"warn")}${dec[c.id]?`<div class="mute small">Decided in this preview</div>`:""}</td><td>${r==="owner"?(c.status==="Pending"?`<div class="chips"><button class="btn sm on" data-co="${c.id}" data-d="Approved">Approve</button><button class="btn sm" data-co="${c.id}" data-d="Declined">Decline</button></div>`:dec[c.id]?`<button class="btn sm" data-co="${c.id}" data-d="">Undo</button>`:`<span class="mute small">Signed</span>`):`<span class="small">${c.status==="Approved"?"Moved from contingency into the contract":c.status==="Declined"?"None":"Would reduce contingency by "+$$(c.amt)}</span>`}</td></tr>`).join("")}</tbody></table></div>${r==="owner"?`<div class="mapnote">Approving here records your decision and tells the builder. It is saved to the command center. This is a preview, not the owner's own login.</div>`:""}`,`${co.filter(c=>c.status==="Pending").length} pending`);
 }
 function secDraws(id,r){
   const f=xfin(id), {x,p,d}=f, B=drawBlocks(id), open=f.stg<5;
@@ -1317,8 +1321,8 @@ function docDrop(ctx,id){
   const list=ctx==="job"?DOCS.filter(d=>d.p===id):ctx==="sub"?DOCS.filter(d=>d.v===myV().id):DOCS.filter(d=>d.where.includes(ctx));
   const flash=DOCFLASH&&list.find(d=>d.id===DOCFLASH);
   const intro=ctx==="sub"?`Send your insurance certificate, lien waiver or signed change order. The AI reads it and files it with ${COMPANY}.`:"Drop a certificate, lien waiver, change order, pay application or contract. The AI reads it, checks it against your records and proposes the update. A person applies it.";
-  const none=ctx==="sub"?"No sample documents are set up for this sign-in. Switch role and pick another sub to try one; a sub never sees another sub's name or paperwork.":`No sample documents for this job. Samples are set up for ${[...new Set(DOCS.map(d=>P[d.p].name))].join(", ")}.`;
-  return frame("Drop a document",`<div class="fb dfb"><p class="small dim">${esc(intro)}</p><label class="dropz" data-dz><input type="file" class="dfile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple aria-label="Choose a document"><span><b>Drop a PDF or photo here</b> or click to choose one</span></label><div class="dnote" data-dnote hidden></div>${flash?`<div class="dflash" role="status">Applied: ${esc(flash.title)} from ${esc(V[flash.v].name)}. ${esc(flash.after)}</div>`:""}<div class="small dim">${esc(list.length?"Or open a sample document:":none)}</div>${list.length?`<div class="dsamp">${list.map(d=>`<button class="btn sm" type="button" data-doc="${d.id}">${esc(d.short)}${docDone(d.id)?" ✓":""}</button>`).join("")}</div>`:""}</div><div class="mapnote">Sample: the AI reads the built-in sample documents with fixed rules. A live build reads your real PDFs and contracts.</div>`,chip("AI reads it","accent"));
+  const none=ctx==="sub"?"No built-in documents are set up for this sub. Change the preview and pick another sub to try one; a sub never sees another sub's name or paperwork.":`No built-in documents for this job. They are set up for ${[...new Set(DOCS.map(d=>P[d.p].name))].join(", ")}.`;
+  return frame("Drop a document",`<div class="fb dfb"><p class="small dim">${esc(intro)}</p><label class="dropz" data-dz><input type="file" class="dfile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple aria-label="Choose a document"><span><b>Drop a PDF or photo here</b> or click to choose one</span></label><div class="dnote" data-dnote hidden></div>${flash?`<div class="dflash" role="status">Applied: ${esc(flash.title)} from ${esc(V[flash.v].name)}. ${esc(flash.after)}</div>`:""}<div class="small dim">${esc(list.length?"Or open a built-in document:":none)}</div>${list.length?`<div class="dsamp">${list.map(d=>`<button class="btn sm" type="button" data-doc="${d.id}">${esc(d.short)}${docDone(d.id)?" ✓":""}</button>`).join("")}</div>`:""}</div><div class="mapnote">For now, fixed rules read the built-in documents only. A live build reads your real PDFs and contracts.</div>`,chip("AI reads it","accent"));
 }
 function docOpen(id){
   const d=DOCS.find(x=>x.id===id); if(!d) return;
@@ -1328,9 +1332,9 @@ function docOpen(id){
   dg.innerHTML=`<form method="dialog"><h3>${esc(d.kind)}</h3><div><b>${esc(d.title)}</b><div class="mute small">From ${esc(V[d.v].name)} · ${esc(P[d.p].name)}</div></div>
    <div class="paper"><table><tbody>${d.fields.map(([k,v,f])=>`<tr class="${f?"hl":""}"><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
    <div class="dread" data-dread role="status">Reading the document…</div>
-   <div class="dsteps" data-dsteps hidden><h4>What the AI found</h4><p class="small">${d.fields.filter(f=>f[2]).length} fields, highlighted on the document.</p><h4>Checked against your records</h4><ul>${d.checks().map(([c,t])=>`<li>${chip(c==="ok"?"OK":c==="bad"?"Problem":"Flag",c)} ${esc(t)}</li>`).join("")}</ul><h4>What changes</h4><p class="small">${esc(done?"Already applied in this sample. "+d.after:d.change)}</p></div>
+   <div class="dsteps" data-dsteps hidden><h4>What the AI found</h4><p class="small">${d.fields.filter(f=>f[2]).length} fields, highlighted on the document.</p><h4>Checked against your records</h4><ul>${d.checks().map(([c,t])=>`<li>${chip(c==="ok"?"OK":c==="bad"?"Problem":"Flag",c)} ${esc(t)}</li>`).join("")}</ul><h4>What changes</h4><p class="small">${esc(done?"Already applied. "+d.after:d.change)}</p></div>
    <div class="row">${done?`<button class="btn" type="button" data-dundo>Undo</button><button class="btn on" value="close">Close</button>`:`<button class="btn" value="cancel">Not now</button><button class="btn on" type="button" data-dapply>${esc(sub?"Send to the builder":d.applyLabel||"Apply to the records")}</button>`}</div>
-   <div class="mute small">Sample: fixed rules read this built-in document. A live build reads your real PDFs.</div></form>`;
+   <div class="mute small">Fixed rules read this built-in document. A live build reads your real PDFs.</div></form>`;
   const show=()=>{const a=dg.querySelector("[data-dread]"),b=dg.querySelector("[data-dsteps]");if(a)a.hidden=true;if(b)b.hidden=false;};
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) show(); else setTimeout(show,650);
   const set=on=>{const m=store.get("ccc-docs",{}),c=store.get("ccc-sco",{});if(on){m[id]=Date.now();if(d.sco)c[d.sco]="Signed";store.set("ccc-docflash",id);}else{delete m[id];if(d.sco)delete c[d.sco];}store.set("ccc-docs",m);store.set("ccc-sco",c);dg.close();location.reload();};
@@ -1345,7 +1349,7 @@ function wireDocs(){
   document.querySelectorAll("[data-dz]").forEach(z=>{
     const note=z.parentElement.querySelector("[data-dnote]"), inp=z.querySelector("input");
     /* the visitor's own file: show its name only. It is never read, uploaded or kept. */
-    const tell=files=>{const n=[...(files||[])].map(f=>f.name);if(!n.length)return;note.hidden=false;note.textContent="";const b=document.createElement("b");b.textContent=n.join(", ");const a=document.createElement("a");a.href=SITE_URL+"#contact";a.textContent="See it read your own documents in a walkthrough";note.append(b,` ${n.length===1?"was":"were"} not opened. In this sample the AI reads only the built-in sample documents, so your file stayed on your computer. `,a,".");inp.value="";};
+    const tell=files=>{const n=[...(files||[])].map(f=>f.name);if(!n.length)return;note.hidden=false;note.textContent="";const b=document.createElement("b");b.textContent=n.join(", ");const a=document.createElement("a");a.href=SITE_URL+"#contact";a.textContent="See it read your own documents in a walkthrough";note.append(b,` ${n.length===1?"was":"were"} not opened. For now only the built-in documents are read, so your file stayed on your computer. `,a,".");inp.value="";};
     z.ondragover=e=>{e.preventDefault();z.classList.add("over");};
     z.ondragleave=()=>z.classList.remove("over");
     z.ondrop=e=>{e.preventDefault();z.classList.remove("over");tell(e.dataTransfer&&e.dataTransfer.files);};
@@ -1448,12 +1452,12 @@ const gisAcres=o=>o.ac==null?"":`${Math.round(o.ac*43560).toLocaleString("en-US"
 function gisRec(pid,i){
   const s=gisSite(pid), J=gisJur(pid), o=s.parcels[i], p=P[pid], site=gisIsSite(s,o), jb=SITEJOB[pid], tot=o.total!=null?o.total:(o.land!=null&&o.impr!=null?o.land+o.impr:null), links=gisLinks(pid,o);
   const rows=[[J.id_label||JUR[p.jur].idl,`<span class="num">${esc(o.id)}</span>`],["Address",esc(o.addr)],["For the SDAT search",o.ids&&o.ids.district&&o.ids.acct?`<span class="num">District ${esc(o.ids.district)}, account ${esc(o.ids.acct)}</span>`:""],["Lot size",gisAcres(o)],["Zoning",o.zone?`<b>${esc(o.zone)}</b>`:""],["Land use",esc(o.use)],["Year built",o.yr?String(o.yr):""],
-    ["Assessed value",tot!=null?`<b class="num">${$$(tot)}</b>${o.land!=null&&o.impr!=null?`<div class="dim num">Land ${$$(o.land)} · Improvements ${$$(o.impr)}</div>`:""}`:""],["Owner of record",`<span class="dim">On the public record. Names are not copied into this sample.</span>`]].filter(r=>r[1]);
+    ["Assessed value",tot!=null?`<b class="num">${$$(tot)}</b>${o.land!=null&&o.impr!=null?`<div class="dim num">Land ${$$(o.land)} · Improvements ${$$(o.impr)}</div>`:""}`:""],["Owner of record",`<span class="dim">On the public record. Names are not copied in.</span>`]].filter(r=>r[1]);
   const hist=site&&jb?[...PERMITS.filter(x=>x.p===pid&&x.no!=="—").map(x=>[YR,x.no,x.kind+(/review|plan/i.test(x.kind)?"":" permit"),x.status+(x.exp!=null?`, expires ${fd(x.exp)}`:"")]),...jb.hist.map(q=>[YR+q[0],q[1],q[2],q[3]])]:[];
   return `<div class="chips">${site?chip("Job site · "+p.key,"accent"):chip("Neighboring parcel")}${chip(JUR[p.jur].by)}${chip("Real public record","ok")}</div><h3>${esc(o.addr||"Parcel "+o.id)}</h3>
   <dl class="kv small">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join("")}</dl>
   ${links?`<div><div class="label" style="margin-bottom:5px">Open the official pages</div><div class="chips">${links}</div></div>`:""}
-  ${site&&jb?`<div class="gjob"><div class="chips">${chip("Sample job","warn")}<b>${esc(p.name)}</b></div><div class="small">${esc(jb.use)}</div><div class="small dim">Project owner in this sample: ${esc(jb.own)}. The job, its owner and the permits below are a sample placed on this parcel only to show how the map works, not a project on this property. The street address the job carries elsewhere in this sample is a sample address.</div>
+  ${site&&jb?`<div class="gjob"><div class="chips">${chip("Placed for illustration","warn")}<b>${esc(p.name)}</b></div><div class="small">${esc(jb.use)}</div><div class="small dim">Project owner as entered: ${esc(jb.own)}. The job, its owner and the permits below were placed on this parcel only to show how the map works. They are not a real project on this property, and the street address the job carries elsewhere is made up.</div>
     <div class="tw"><table><thead><tr><th>Year</th><th>Permit</th><th>Work</th><th>Status</th></tr></thead><tbody>${hist.map(([y,no,t,st])=>`<tr><td class="num">${y}</td><td class="num small nw">${esc(no)}</td><td class="small">${esc(t)}</td><td class="small">${esc(st)}</td></tr>`).join("")}</tbody></table></div>${RK()==="gc"?`<a class="btn sm" href="#job-${pid}">Open job page →</a>`:""}</div>`:""}
   <div class="small mute">Outline and facts: ${esc(J.source||"county parcel layer")}, read ${esc(GIS.fetched)}. For reference only; not a survey.</div>`;
 }
@@ -1476,8 +1480,8 @@ function parcelFrame(ids){
     <div class="gscale" id="gscale"><i></i><span></span></div><div class="gnorth" aria-hidden="true">N<i></i></div><div class="gmsg" id="gmsg" role="status" hidden></div></div>
     <div class="legend" id="gleg">${gisLegend(PCL.p)}</div></div>
   <div class="pclrec" id="pclrec">${gisRec(PCL.p,PCL.sel)}</div></div>
-  <div class="mapnote">These are real public parcel outlines: ${esc(J.source||"public parcel records")} (public record, read ${esc(GIS.fetched)}; for reference only, not a survey). Streets © OpenStreetMap contributors. Drag to move, scroll or pinch to zoom, click a parcel for its record and the links to the official record, map and permit pages. On a touch screen, an up or down swipe scrolls the page; drag sideways or use two fingers to move the map. ${esc(COMPANY)} and the job shown on the highlighted parcel are a sample, not a project on this property; owner names are not copied into this sample. A live build reads the public parcel data directly and keeps it current.</div></section>
-  ${frame("Parcels on this map",gisTable(PCL.p),`${s.parcels.length} real public records · the job marked on them is a sample`)}`;
+  <div class="mapnote">These are real public parcel outlines: ${esc(J.source||"public parcel records")} (public record, read ${esc(GIS.fetched)}; for reference only, not a survey). Streets © OpenStreetMap contributors. Drag to move, scroll or pinch to zoom, click a parcel for its record and the links to the official record, map and permit pages. On a touch screen, an up or down swipe scrolls the page; drag sideways or use two fingers to move the map. ${esc(COMPANY)} and the job shown on the highlighted parcel are placed here for illustration, not a real project on this property; owner names are not copied in. A live build reads the public parcel data directly and keeps it current.</div></section>
+  ${frame("Parcels on this map",gisTable(PCL.p),`${s.parcels.length} real public records · the job marked on them is for illustration`)}`;
 }
 function vXParcel(){
   return xHead("Site & parcel","The land under each of your projects and the parcels around it, drawn from the county's public parcel map, with links to the official record and map pages.")+parcelFrame(XP().map(p=>p.id));
@@ -1781,7 +1785,7 @@ function portalFrame(){
   return frame("Portal watcher: status changes",`<div class="fb toolbar"><span class="small">${run?`Checked again today at ${t}: ${nw} more change${nw===1?"":"s"} found and posted to the daily digest.`:`Last check ${dw(CD)} at 6:10 AM: all ${JORD.length} portals read, ${PERMITS.length} permit records compared, ${ev.length} changes found.`}</span><span style="margin-left:auto" class="chips">${run?`<button class="btn sm" id="preset" type="button">Reset the check</button>`:`<button class="btn sm on" id="prun" type="button">Run portal check now</button>`}</span></div>
   <div class="tw"><table><thead><tr><th>Found</th><th>Jurisdiction</th><th>Job</th><th>Record</th><th>Change</th><th>What happened next</th></tr></thead><tbody>${[...ev].reverse().map(e=>{const x=e.no?PERMITS.find(q=>q.no===e.no):null;
     return `<tr><td class="num nw small">${e.k==="am"?`${fd(CD)} · 6:10 AM`:`Today · ${t}`}</td><td class="nw">${esc(JUR[P[e.p].jur].n)}</td><td>${pLink(e.p)}</td><td>${esc(x?x.kind+(/review|plan/i.test(x.kind)?"":" permit"):e.rec)}${x?`<div class="mute small num">${esc(x.no)}</div>`:""}</td><td><b>${esc(e.t)}</b><div class="small"><span class="mute">${esc(e.from)}</span> → ${esc(e.to)}</div></td><td class="small">${esc(e.next)}<div style="margin-top:3px"><a href="#digest">${chip("In the daily digest","ok")}</a></div></td></tr>`;}).join("")}</tbody></table></div>
-  <div class="mapnote">Every change is posted to the daily digest and saved against the job. This sample plays back prepared changes. A live build reads each portal on a schedule and compares every record with the last check.</div>`,chip(`Level ${lv("portal")} · ${LV[lv("portal")]}`));
+  <div class="mapnote">Every change is posted to the daily digest and saved against the job. For now this page plays back prepared changes; no portal is being read. A live build reads each portal on a schedule and compares every record with the last check.</div>`,chip(`Level ${lv("portal")} · ${LV[lv("portal")]}`));
 }
 
 /* ============ AGENTS: DAILY DIGEST · WEEKLY OWNER / LENDER REPORT · DRAW-PACKAGE PREP ============ */
@@ -1840,7 +1844,7 @@ function vDigest(){
   ${gc?`<div class="frame"><div class="fb toolbar"><span class="small">Preview the digest for:</span>${[["gc","Builder"],["owner","Owner"],["lender","Lender"],["sub","Subcontractor"]].map(([k,n])=>`<button type="button" class="btn sm ${aud===k?"on":""}" data-da="${k}">${n}</button>`).join("")}${aud==="sub"?`<select id="dsub" aria-label="Subcontractor">${subs.map(x=>`<option value="${x.id}" ${x.id===v.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`:""}<span class="small mute" style="margin-left:auto">Owner and lender digests go out after the PM approves them, until you set a standing rule.</span></div></div>`:""}
   <section class="frame mail"><div class="mh"><div><span>To</span>${esc(dg.to)}</div><div><span>Sent</span>${dw(BD0)} · ${esc(dg.when)}</div><div><span>Subject</span><b>${esc(gc&&aud==="gc"?COMPANY:aud==="sub"?v.name:aud==="lender"?LENDER:aud==="owner"?OWNERCO:COMPANY)}: daily digest for ${dw(BD0)}</b></div></div>
   ${dg.secs.filter(s=>s[1].length).map(([h,it])=>`<h3>${esc(h)}</h3><div class="dg">${it.join("")}</div>`).join("")}
-  <div class="mapnote">Sample digest. In a live build the AI writes the wording from these records and the status changes it finds on the permit portals overnight.</div></section>`;
+  <div class="mapnote">This digest is written by fixed rules. In a live build the AI writes the wording from these records and the status changes it finds on the permit portals overnight.</div></section>`;
 }
 
 /* ---- weekly report for the owner or the lender ---- */
@@ -1876,7 +1880,7 @@ function vReports(){
   ${gc?frame("This week's reports",`<div class="tw"><table><thead><tr><th>Project</th><th>For</th><th>Status</th><th></th></tr></thead><tbody>${ids.flatMap(id=>[["owner",OWNERCO],["lender",LENDER]].map(([a,n])=>{const s=repSent()[repKey(id,a)];return `<tr><td>${esc(P[id].name)}</td><td>${n}</td><td>${s?chip("Approved and sent","ok"):chip("Draft · waiting on the PM","warn")}</td><td><button type="button" class="btn sm ${id===rS.p&&a===aud?"on":""}" data-rv="${id}|${a}">Open</button></td></tr>`;})).join("")}</tbody></table></div>`,"Drafted Friday · 2:00 PM","noprint"):""}
   <div class="frame noprint"><div class="fb toolbar">${sel}${gc?`<span class="chips">${[["owner","Owner report"],["lender","Lender report"]].map(([a,n])=>`<button type="button" class="btn sm ${aud===a?"on":""}" data-ra="${a}">${n}</button>`).join("")}</span>`:""}
     <span class="chips" style="margin-left:auto">${gc?(sent?`${chip("Approved and sent today at "+t,"ok")}<button type="button" class="btn sm" id="rundo">Undo</button>`:`${chip("Draft","warn")}<button type="button" class="btn sm on" id="rsend">Approve and send</button>`):sent?chip("Approved by the builder and sent today at "+t,"ok"):chip("Draft · not yet approved by the builder","warn")}<button type="button" class="btn sm" id="rprint">Print or save as PDF</button></span></div>
-    ${gc?`<div class="mapnote">Sample: "Approve and send" records the approval here and sends nothing. The report below is what ${aud==="lender"?LENDER:OWNERCO} would receive; their decision buttons are left out of this preview.</div>`:sent?"":`<div class="mapnote">Sample: this is the builder's draft, shown so you can see the report. In a live build it reaches you only after the project manager approves it.</div>`}</div>
+    ${gc?`<div class="mapnote">"Approve and send" records the approval here and sends nothing. The report below is what ${aud==="lender"?LENDER:OWNERCO} would receive; their decision buttons are left out of this preview.</div>`:sent?"":`<div class="mapnote">This is the builder's draft, shown so you can see the report. In a live build it reaches you only after the project manager approves it.</div>`}</div>
   ${reportDoc(rS.p,aud,!gc)}`;
 }
 
@@ -1919,7 +1923,7 @@ function vDrawPrep(){
   return `<div class="ph"><div><h1>Draw packages</h1><p>For every financed job the AI assembles the monthly draw package: the pay application, the schedule of values, lien waivers, change orders, photos, inspection results and the updated schedule. It checks each piece against the records and shows what is missing before anything goes to the owner or the bank.</p></div><span class="stamp">${plur(ps.length,"financed job").toUpperCase()}</span></div>
   ${stats([["Draws in progress",fs.filter(f=>f.stg<5).length,"not yet funded"],["Requested",$M(sum(fs.filter(f=>f.stg<5),f=>f.d.req)),"across open draws"],["In prep",fs.filter(f=>f.stg===0).length,"not yet sent"],["Missing items",sum(ps,p=>drawCheck(p.id).filter(c=>c[1]==="bad").length),"blocking a package"],["With the owner",fs.filter(f=>f.stg===1).length,"waiting on approval"],["With the bank",fs.filter(f=>f.stg===3||f.stg===4).length,"review or funding"]])}
   ${ps.map(p=>drawPrep(p.id)).join("")}
-  <div class="frame"><div class="mapnote">Sample: nothing is sent. "Send the package" moves the draw to the owner's sign-in, where the owner can approve it. "Send the draw" then moves it to the bank's sign-in. The summary follows the layout of a standard contractor's pay application; a live build fills in your lender's own forms.</div></div>`;
+  <div class="frame"><div class="mapnote">Nothing is sent. "Send the package" moves the draw to the owner's sign-in, where the owner can approve it. "Send the draw" then moves it to the bank's sign-in. The summary follows the layout of a standard contractor's pay application; a live build fills in your lender's own forms.</div></div>`;
 }
 /* nav and pages for each sign-in */
 NAV.splice(NAV.findIndex(n=>n[0]==="ai"),0,["sep","Agents"],["digest","Daily digest",null],["reports","Weekly reports",()=>XP().length*2-Object.keys(repSent()).length||""],["drawprep","Draw packages",()=>XP().filter(p=>[0,2].includes(xfin(p.id).stg)).length||""]);
@@ -1971,10 +1975,144 @@ function vaPermits(f,label,link){
   const items=[...fl.map(i=>({t:`Failed inspection: ${i.type}`,s:`${P[i.p].name}${i.note?" · "+i.note:""}`})),...ni.map(x=>({t:`${x.kind}: ${x.status}`,s:`${P[x.p].name} · ${x.by}`})),...ex.map(x=>({t:`${x.kind} expires ${fd(x.exp)}`,s:`${P[x.p].name} · ${x.by}`})),...ins.slice(0,4).map(i=>({t:`Inspection ${dw(i.off)}: ${i.type}`,s:`${P[i.p].name} · ${i.status}`}))];
   return {say:`${label}: ${plur(pm.length,"permit")}, ${ni.length} not issued, ${ex.length} expiring inside 45 days.${fl.length?` ${plur(fl.length,"failed inspection")}: ${fl.map(i=>`${i.type} at ${P[i.p].name}`).join(" and ")}.`:""} ${ins.length?`Next inspection: ${ins[0].type} at ${P[ins[0].p].name}, ${dw(ins[0].off)}.`:"No inspections booked."}`,html:`<b>${esc(label)}</b><div>${plur(pm.length,"permit")} · ${ni.length} not issued · ${ex.length} expiring · ${plur(ins.length,"inspection")} ahead</div>${items.length?`<ul>${items.map(vaItem).join("")}</ul>`:""}${link?`<a href="${link[0]}">${esc(link[1])} →</a>`:""}`};
 }
+/* ============ DISPATCH "TELL": a request becomes a draft in Approvals. It never sends, pays, deletes or changes records. ============ */
+function vaDraft(item,raw){
+  const t=new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  const x={id:"va-"+Date.now(),sev:"",...item,why:`You asked ${VA} at ${t}: "${raw.trim()}". ${item.why||""}`.trim()};
+  const L=store.get("ccc-vaq",[]); L.push(x); store.set("ccc-vaq",L);
+  setTimeout(()=>{if((location.hash||"")==="#approvals")redraw();else location.hash="#approvals";},700);
+  return {say:"Drafted. It's waiting in Approvals. Nothing was sent.",html:`<b>Drafted:</b> ${esc(x.title)}. It's waiting in <a href="#approvals">Approvals</a> for your OK. Nothing was sent.`};
+}
+function vaTell(q,raw){
+  if(RK()!=="gc") return null;
+  const has=re=>re.test(q);
+  /* a direct order to move money, delete, sign or send: refuse, offer a draft */
+  if(has(/^ (please )?(pay|release|wire|delete|remove|approve|sign|submit|cancel|send it|send now)\b/)&&!has(/\b(update|reminder|remind|draft)\b/))
+    return {say:"I can't do that directly. I can draft it for your OK.",html:`I can't do that directly. I can <b>draft</b> it for your OK, and it waits in Approvals. Try: <i>Chase Ostlerby about the lien waiver</i>.`};
+  /* chase a sub for paperwork */
+  if(has(/\b(remind|chase|nudge|follow up with|ask)\b/)&&has(/waiver|insurance|certificate|\bcoi\b|w ?9|paperwork/)){
+    const v=vaVen(raw)[0];
+    if(!v) return {say:"Which sub should I chase?",html:"Which sub should I chase? For example: <i>Chase Ostlerby about the lien waiver</i>."};
+    const want=has(/waiver/)?"waiver":has(/insurance|certificate|\bcoi\b/)?"coi":has(/w ?9/)?"w9":(v.waiver?"waiver":coiState(v)!=="ok"?"coi":!v.w9?"w9":"");
+    if(!want) return {say:`Nothing is missing for ${v.name} right now.`,html:`Nothing is missing for <b>${esc(v.name)}</b> right now: insurance current, W-9 on file, no waiver outstanding.`};
+    const pid=v.waiver||v.jobs[0], job=P[pid].name;
+    const doc={waiver:"unconditional lien waiver for your last payment",coi:"current certificate of insurance",w9:"signed W-9"}[want];
+    const onfile={waiver:v.waiver?"The waiver is missing and holds the next payment.":"Records show no waiver outstanding; drafted because you asked.",coi:coiState(v)==="bad"?`The certificate expired ${fd(v.coi)}.`:coiState(v)==="warn"?`The certificate expires ${fd(v.coi)}.`:"Records show the certificate current; drafted because you asked.",w9:!v.w9?"No W-9 on file.":"Records show a W-9 on file; drafted because you asked."}[want];
+    return vaDraft({auto:want==="waiver"?"waiver":want==="coi"?"coi":"gate",chan:"Email",appr:"office",p:pid,to:v.name,
+      title:`Paperwork reminder: ${v.name} (${{waiver:"lien waiver",coi:"insurance certificate",w9:"W-9"}[want]})`,why:onfile,
+      body:`Subject: ${job}: ${doc} needed\n\nHello,\n\nWe still need your ${doc} for ${job}. ${want==="coi"?"We can't schedule your crew or release payment until a current certificate is on file.":"Your next payment is held until it's on file."}\n\nPlease reply with it attached, or call the office with any questions.\n\nThank you,\n\nAccounts Payable\n${COMPANY}`},raw);
+  }
+  /* owner update for a job */
+  if(has(/\bupdate\b/)&&has(/\b(owner|client)\b/)){
+    const p=vaFindJob(q);
+    if(!p) return {say:"Which job's owner?",html:"Which job? For example: <i>Send the Oak Hollow owner an update</i>."};
+    return vaDraft({auto:"orep",chan:"Email",appr:p.pm,p:p.id,to:p.client,title:`Owner update: ${p.name}`,why:"Built from this week's records for the job.",
+      body:`Subject: ${p.name}: update\n\nHello,\n\nA quick update on ${p.name}. We are ${pctf(p.pct)} complete, in the ${PHASES[p.cur].toLowerCase()} phase. ${p.why}\n\nForecast finish: ${fdy(p.forecast)}${p.slip?` (${p.slip} days behind the baseline)`:" (on the baseline)"}.\n\nHappy to walk the site or talk through any of this.\n\n${who(p.pm).split(" (")[0]}\n${COMPANY}`},raw);
+  }
+  /* inspection call-in reminder for the PM (agents never book inspections) */
+  if(has(/inspection/)&&has(/call.?in|request|schedule|book|draft|remind/)){
+    const p=vaFindJob(q);
+    if(!p) return {say:"Which job?",html:"Which job? For example: <i>Draft the inspection call-in for Oak Hollow</i>."};
+    const i=INSPECTIONS.filter(x=>x.p===p.id&&x.off>=0&&x.status!=="Passed").sort((a,b)=>a.off-b.off)[0];
+    const nm=/inspection/i.test(i?i.type:"")?i.type.toLowerCase():(i?i.type.toLowerCase()+" inspection":"");
+    if(!i) return {say:`No upcoming inspections on ${p.name}.`,html:`No upcoming inspections on <b>${esc(p.name)}</b>.`};
+    return vaDraft({auto:"insp",chan:"Reminder",appr:p.pm,p:p.id,to:who(p.pm),title:`Call in the ${nm}: ${p.name}`,why:`${i.status} for ${fd(i.off)} with ${i.by}. The agent drafts the reminder; a person calls it in.`,
+      body:`${first(p.pm)}, reminder to call in the ${nm} for ${p.name} with ${i.by}, for ${fdy(i.off)}. Status in our records: ${i.status}.\n\nWhen it's booked, reply "booked" and the permit screen updates.`},raw);
+  }
+  return null;
+}
+/* ============ DISPATCH REQUESTS (signed-in app): "email a sub", "follow up on a permit", "write the owner" ============
+   Spoken or typed, a request becomes a DRAFT in Approvals. Nothing is sent, and no record is changed: this app has
+   no way to send email. The rules are fixed text patterns, not an AI model, so a draft is a starting point to edit.
+   Runs after the shared rules in samples/_review/va-tell.js (paperwork chase, owner update, inspection call-in),
+   which build_workspace.py puts just above this. */
+
+/* the suggestions under the chat box name this company's own subs and permits, not fixed names */
+{
+  const v=VENDORS.find(x=>x.waiver&&P[x.waiver])||VENDORS[0], pm=PERMITS.find(x=>x.status!=="Issued"&&P[x.p]), j=PROJECTS[0];
+  VA_SUG.gc=["What needs a decision?",v&&`Email ${v.name} about next week's schedule`,pm&&`Follow up on the ${P[pm.p].name} permit`,
+    v&&v.waiver&&P[v.waiver]&&`Chase ${v.name} about the lien waiver`,j&&`Send the ${j.name} owner an update`,"Draw status","Read my digest"].filter(Boolean);
+}
+const wsCap=s=>s.replace(/^./,c=>c.toUpperCase());
+/* what the request is about: the words after the name, less the joining words ("about", "to ask", "that") */
+function wsTopic(raw,after){
+  const low=raw.toLowerCase(); let end=-1;
+  after.map(w=>w.trim().toLowerCase()).filter(Boolean).forEach(w=>{const i=low.lastIndexOf(w);if(i>=0)end=Math.max(end,i+w.length);});
+  const t=end<0?"":raw.slice(end).replace(/^['’]s\b/,"").replace(/^[\s,.:;]+/,"").replace(/^(?:(?:and|to|about|regarding|re|on|for|that|asking|ask them|ask|tell them|say|saying|let them know)\b[\s:,]*)+/i,"").replace(/[\s.?!]+$/,"").trim();
+  return t.length>2?t:"";
+}
+const wsSig=k=>`\n\n${who(k).split(" (")[0]}\n${COMPANY}`;   /* the demo's own signature helper lives inside its queue */
+const wsYou=t=>t.replace(/\bthey're\b/gi,"you're").replace(/\bthey are\b/gi,"you are").replace(/\bthey\b/gi,"you").replace(/\btheir\b/gi,"your").replace(/\bthem\b/gi,"you");
+function wsDrafted(item,raw,what){
+  const a=vaDraft(item,raw);
+  a.say=`I drafted ${what}. It's waiting in Approvals for your OK. Nothing was sent.`;
+  return a;
+}
+function wsTell(q,raw){
+  if(RK()!=="gc") return null;
+  const has=re=>re.test(q);
+  /* a question is answered, not drafted */
+  if(has(/^ (what|whats|who|whos|whom|when|where|which|why|how|is|are|was|were|any|do|does|did|status|show|open|read|go to|pull up|bring up)\b/)) return null;
+  const verb=has(/\b(e-?mail|write|message|send|tell|ask|follow(ing)?.?up|chase|nudge|remind|draft|check in|check with|reach out|ping)\b/);
+  if(!verb) return null;
+  const fu=has(/follow(ing)?.?up|chase|nudge|remind|check in|check with|ping/), job=vaFindJob(q);
+
+  /* ---- a permit or plan review: a courteous status request to the office that holds it ---- */
+  if(has(/\bpermits?\b|plan review|reviewer|site plan|\bcounty\b|\bdob\b|\bdpie\b|\bdps\b/)&&!vaVen(raw).length){
+    const jk=Object.keys(VA_JUR).find(k=>VA_JUR[k].test(q));
+    let list=PERMITS.filter(x=>P[x.p]&&(job?x.p===job.id:jk?P[x.p].jur===jk:true));
+    const kind=list.filter(x=>x.kind.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3&&w!=="permit").some(w=>q.includes(" "+w)));
+    if(kind.length) list=kind;
+    const open=list.filter(x=>x.status!=="Issued");
+    if(!job&&!jk&&open.length!==1){
+      const o=PERMITS.filter(x=>P[x.p]&&x.status!=="Issued");
+      return {say:"Which job's permit should I follow up on?",html:`Which job's permit? ${o.length?`These are not issued yet:<ul>${o.map(x=>`<li>${esc(P[x.p].name)}<span>${esc(x.kind)} · ${esc(x.status)} · ${esc(x.by)}</span></li>`).join("")}</ul>`:"Every permit on file is issued."}For example: <i>Follow up on the ${esc((o[0]?P[o[0].p]:PROJECTS[0]).name)} permit</i>.`};
+    }
+    if(!list.length) return {say:`I have no permit on file ${job?"for "+job.name:"there"}.`,html:`No permit on file ${job?`for <b>${esc(job.name)}</b>`:"there"}.`};
+    const x=open[0]||list[0], p=P[x.p];
+    if(!open.length) return {say:`The ${x.kind.toLowerCase()} permit for ${p.name} is already issued, so there is nothing to follow up on.`,html:`<b>${esc(p.name)}</b><ul>${list.map(y=>`<li>${esc(y.kind)}: ${esc(y.status)}<span>${esc(y.by)} · ${esc(y.no||"")}${y.exp!=null?` · expires ${fd(y.exp)}`:""}</span></li>`).join("")}</ul>Every permit on this job is issued, so I did not draft anything.`};
+    const nm=raw.match(/\b(?:permits?|review)\b.*?\b(?:about|and ask|asking|to ask)\s+(.+?)[\s.?!]*$/i), note=nm?nm[1]:"";
+    return wsDrafted({auto:"planrev",chan:"Email",appr:p.pm,p:p.id,to:x.by,official:true,
+      title:`Permit follow-up: ${x.kind}, ${p.name}`,
+      why:`${x.kind} permit ${x.no||""} is "${x.status}" with ${x.by}${x.note?" ("+x.note+")":""}. A person reads every message to an official.`.replace(/\s+/g," "),
+      body:`Subject: Status request: ${x.kind} permit${x.no?" "+x.no:""}, ${p.name}\n\nHello,\n\nI am writing to ask about the status of ${x.no?`application ${x.no}, `:""}the ${x.kind.toLowerCase()} permit for ${p.name}${p.addr?" at "+p.addr:""}. Our records show it as "${x.status}".${note&&!/^(the |its )?status$/i.test(note)?` In particular: ${note}.`:""}\n\nIs there anything you need from us to keep it moving? I can get you whatever is missing the same day.\n\nThank you for your time,${wsSig(p.pm)}`},raw,`a status request to ${x.by} for the ${p.name} ${x.kind.toLowerCase()} permit`);
+  }
+
+  /* ---- a sub or vendor ---- */
+  const v=vaVen(raw)[0];
+  if(v){
+    const n=v.name.split(" "), topic=wsTopic(raw,[v.name,n[0]+" "+(n[1]||""),n[0]]), p=job||P[(v.jobs||[])[0]]||null, k=p?p.pm:"office";
+    const nx=ACTS.filter(a=>a.v===v.id&&inWin(a)&&(!p||a.p===p.id)).sort((a,b)=>aS(a)-aS(b))[0];
+    const asks=/^(when|if|whether|what|how|where|why|who)\b/i.test(topic);
+    const line=!topic?`${fu?"I am following up":"I wanted to check in"}${p?" on "+p.name:""}. Can you let me know where things stand on your end?`
+      :asks?`Can you let me know ${wsYou(topic)}${p&&!topic.toLowerCase().includes(p.name.toLowerCase())?" on "+p.name:""}?`
+      :`${fu?"I am following up on":"I am writing about"} ${topic}${p&&!topic.toLowerCase().includes(p.name.toLowerCase())?" on "+p.name:""}. Can you reply today with where this stands and anything you need from us?`;
+    const st=asks?wsYou(topic):topic, subj=topic?wsCap(st.length>60?st.slice(0,57)+"…":st):fu?"Following up":"Checking in";
+    return wsDrafted({auto:"ask",chan:"Email",appr:k,p:p?p.id:null,to:v.name,
+      title:`Email to ${v.name}${topic?": "+subj:""}`,
+      why:`${VA} wrote a starting draft from your request. Read it and edit it before you approve.`,
+      body:`Subject: ${p?p.name+": ":""}${subj}\n\nHello,\n\n${line}${nx?`\n\nFor reference, our schedule has you ${aS(nx)<0?"on site now":"next on site "+dw(nx.off)} for ${nx.act.toLowerCase()} at ${P[nx.p].name}.`:""}\n\nThank you,${wsSig(k)}`},raw,`an email to ${v.name}`);
+  }
+
+  /* ---- the owner of a job ---- */
+  if(has(/\b(owner|client)\b/)){
+    if(!job) return {say:"Which job's owner?",html:`Which job's owner? For example: <i>Email the ${esc(PROJECTS[0].name)} owner about the change order</i>.`};
+    const topic=wsTopic(raw,["owner","client"]).replace(new RegExp("^(of |for |on |at )?(the )?"+job.name.replace(/[^a-z0-9 ]/gi,".")+"\\s*","i"),"").replace(/^(about|regarding|that|to ask|to)\s+/i,"");
+    return wsDrafted({auto:"ask",chan:"Email",appr:job.pm,p:job.id,to:job.client,title:`Email to the owner: ${job.name}${topic?", "+topic:""}`,
+      why:`${VA} wrote a starting draft from your request. Read it and edit it before you approve.`,
+      body:`Subject: ${job.name}${topic?": "+wsCap(topic):""}\n\nHello,\n\n${topic?`I am writing about ${topic} on ${job.name}.`:`A quick note on ${job.name}.`} We are ${pctf(job.pct)} complete, with a forecast finish of ${fdy(job.forecast)}.\n\nWould you have a few minutes this week to talk it through?\n\nThank you,${wsSig(job.pm)}`},raw,`an email to the owner of ${job.name}`);
+  }
+
+  /* told to write something, but not to whom */
+  if(has(/^ (please |can you |could you |hey dispatch |dispatch )*(e-?mail|write|message|send|follow.?up|chase|nudge|draft|reach out|ping)\b/))
+    return {say:"Who should it go to? Name a sub, or a job's permit or owner.",html:`Who should it go to? Name a sub, or a job's permit or owner. For example:<ul>${VA_SUG.gc.slice(1,4).map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`};
+  return null;
+}
 function vaAnswer(raw){
   const r=RK(), q=" "+raw.toLowerCase().replace(/[?!.,]/g," ").replace(/\s+/g," ")+" ", S=vaSecs(), job=vaFindJob(q), has=re=>re.test(q);
   const onJob=(items,p)=>items.filter(i=>(i.t+" "+i.s).includes(p.name)||i.t.startsWith(p.key+":"));
   const no=()=>({say:`I can answer from ${r==="gc"?"the builder's records":r==="sub"?"your own work with "+COMPANY:"your "+(r==="lender"?"loans":"projects")}. Try: ${VA_SUG[r][0]} Or: ${VA_SUG[r][1]}`,html:`I did not catch a topic I can answer. Try one of these:<ul>${VA_SUG[r].map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`});
+  {const tl=vaTell(q,raw)||wsTell(q,raw);if(tl)return tl;}
   if(/^ (ok |okay )?(thanks|thank you|cheers|got it|that.?s all)( dispatch)? $/.test(q)) return {say:"You're welcome.",html:"You're welcome."};
   /* fence: outside the builder's sign-in, a question that names another company's sub, a job this sign-in is not on, or the builder's own business gets no answer at all */
   if(r!=="gc"&&(vaVen(q).some(v=>r!=="sub"||v.id!==myV().id)||(!job&&vaFindIn(PROJECTS.filter(p=>!vaJobs().includes(p)),q))||(r==="sub"?has(/\b(other|another|every|all the) (subs?|subcontractors?|trades?|contractors?|crews?|compan)|\b(who|anyone|anybody|everyone|everybody) else\b/):has(/\bsubs?\b|subcontractor|margin|mark.?up|profit|double.?book/)))) return no();
@@ -2033,13 +2171,14 @@ function vaAnswer(raw){
 const VA_PM=["Andrew","Brian","Christopher","Guy","Evan","Nathan","Tom","Alex","Aaron","David","Mark"];
 function vaVoice(){
   const us=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));
-  for(const n of VA_PM){const m=us.filter(x=>new RegExp("\\b"+n+"(Multilingual)?\\b").test(x.name));if(m.length)return m.find(x=>/natural|premium|enhanced/i.test(x.name))||m[0];}
-  return us.find(x=>x.default)||us.find(x=>/Google|Samantha/.test(x.name))||null;
+  const named=l=>{for(const n of VA_PM){const m=l.find(x=>new RegExp("\\b"+n+"(Multilingual)?\\b").test(x.name));if(m)return m;}return null;};
+  const nat=us.filter(x=>/natural|neural|premium|enhanced/i.test(x.name));
+  return named(nat)||nat[0]||us.find(x=>/^Google US English/.test(x.name))||us.find(x=>/Samantha/.test(x.name))||named(us)||us.find(x=>x.default)||us[0]||null;
 }
 function vaSpeak(t){
   if(!t||vaMute()||!("speechSynthesis" in window)) return;
   try{speechSynthesis.cancel();PROJECTS.forEach(p=>{t=t.replace(new RegExp("\\b"+p.key+"\\b","g"),p.name);});const u=new SpeechSynthesisUtterance(t.replace(/(\d)–(\d)/g,"$1 to $2").replace(/\s*[·—–]\s*/g,", ").replace(/#/g,"number ").replace(/\s*&\s*/g," and ").replace(/\bPh 2\b/g,"phase 2"));
-    const v=vaVoice();u.lang="en-US";if(v)u.voice=v;u.rate=1;u.pitch=.95;speechSynthesis.speak(u);}catch(e){}
+    const v=vaVoice();u.text.split(/(?<=[.!?:])\s+/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const p=new SpeechSynthesisUtterance(s);p.lang="en-US";if(v)p.voice=v;p.rate=1;p.pitch=1;speechSynthesis.speak(p);});}catch(e){}
 }
 function vaRender(){
   const L=$("#valog"); if(!L) return;
@@ -2049,7 +2188,7 @@ function vaRender(){
   $("#vasug").innerHTML=(VA_SUG[RK()]||[]).map(s=>`<button type="button">${esc(s)}</button>`).join("");
   $("#vasug").querySelectorAll("button").forEach(b=>b.onclick=()=>vaAsk(b.textContent));
   $("#vamute").textContent=vaMute()?"Voice off":"Voice on"; $("#vamute").classList.toggle("on",!vaMute());
-  $("#vamic").classList.toggle("on",vaOn); $("#vamic").setAttribute("aria-pressed",vaOn); $("#vaq").placeholder=vaOn?"Listening…":"Type a question, or click the microphone";
+  $("#vamic").classList.toggle("on",vaOn); $("#vamic").setAttribute("aria-pressed",vaOn); $("#vaq").placeholder=vaOn?"Listening…":"Ask, or tell me what to write";
 }
 function vaSys(t){vaLog.push({a:esc(t)});vaRender();}
 function vaAsk(t){
@@ -2071,7 +2210,7 @@ function vaListen(){
 }
 function vaOpen(on){
   const p=$("#va"); p.hidden=!on; $("#vabtn").setAttribute("aria-expanded",on);
-  if(on){if(!vaLog.length){const r=RK();vaLog.push({a:`<b>${VA}</b> here. Ask about ${r==="gc"?"any job, sub, permit, draw or decision":r==="sub"?"your dates, inspections, punch items and paperwork":"your "+(r==="lender"?"loans, draws and permits":"projects, draws and decisions")}. Click the microphone to talk, or type.`});}vaRender();$("#vaq").focus();}
+  if(on){if(!vaLog.length){const r=RK();vaLog.push({a:`<b>${VA}</b> here. Ask about ${r==="gc"?"any job, sub, permit, draw or decision, or tell me what to write: an email to a sub, a permit follow-up, a note to an owner. Whatever I write waits in Approvals; nothing is sent without your OK":r==="sub"?"your dates, inspections, punch items and paperwork":"your "+(r==="lender"?"loans, draws and permits":"projects, draws and decisions")}. Click the microphone to talk, or type.`});}vaRender();$("#vaq").focus();}
   else{try{speechSynthesis.cancel();}catch(e){} if(vaOn)try{vaRec.abort();}catch(e){}}   /* closing while listening throws away what was heard: nothing is asked or spoken behind a closed panel */
 }
 function vaSync(){
@@ -2084,10 +2223,10 @@ function vaSync(){
   const mic=`<svg viewBox="0 0 28 48" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.700 1h10.600c1.300 0 2.100 1.300 1.500 2.450l-2.300 4.300A2.600 2.600 0 0 1 16.200 9.100h-4.400a2.600 2.600 0 0 1-2.300-1.350l-2.300-4.300C6.600 2.300 7.400 1 8.700 1zm1.500 2.400 1.600 3a.6.600 0 0 0 .5.300h3.400a.6.600 0 0 0 .5-.3l1.600-3z"/><path d="M12.200 8.500h3.600v12h-3.600z"/><path fill-rule="evenodd" d="M4.200 18.200h5.600c1.100 0 2-.5 2.600-1.200h3.200c.6.700 1.500 1.200 2.600 1.200h5.600c1.300 0 2.300 1 2.300 2.300v9.300c0 7.200-4.800 13.300-12.100 17.200-7.300-3.900-12.100-10-12.100-17.200v-9.300c0-1.300 1-2.300 2.300-2.300zM14 21.5a3 3 0 0 0-3 3v4.2a3 3 0 0 0 6 0v-4.2a3 3 0 0 0-3-3zm-5.500 6.700a.95.95 0 0 0-.95.95c0 3.200 2.350 5.850 5.500 6.350v1.750a.95.95 0 0 0 1.900 0v-1.750c3.150-.5 5.500-3.150 5.500-6.350a.95.95 0 0 0-1.900 0c0 2.500-2.050 4.500-4.550 4.500s-4.550-2-4.550-4.500a.95.95 0 0 0-.95-.95z"/></svg>`; /* the Dispatch mark: a shovel with a microphone in the blade */
   const w=document.createElement("div");
   w.innerHTML=`<button type="button" class="vabtn noprint" id="vabtn" aria-controls="va" aria-expanded="false" hidden>${mic}Ask ${VA}</button>
-  <section class="va noprint" id="va" aria-label="${VA} voice assistant" hidden><div class="vah"><span>${VA}</span><span class="mute" style="font-weight:500;letter-spacing:.08em">voice assistant · sample</span><span class="sp"><button type="button" class="btn sm" id="vamute">Voice on</button><button type="button" class="btn sm" id="vax" aria-label="Close">Close</button></span></div>
+  <section class="va noprint" id="va" aria-label="${VA} voice assistant" hidden><div class="vah"><span>${VA}</span><span class="mute" style="font-weight:500;letter-spacing:.08em">voice and chat</span><span class="sp"><button type="button" class="btn sm" id="vamute">Voice on</button><button type="button" class="btn sm" id="vax" aria-label="Close">Close</button></span></div>
   <div class="valog" id="valog" aria-live="polite"></div><div class="vasug" id="vasug"></div>
   <form class="vain" id="vaf"><button type="button" class="vamic" id="vamic" aria-label="Talk" aria-pressed="false">${mic}</button><input id="vaq" autocomplete="off" aria-label="Question"><button class="btn sm on" type="submit">Ask</button></form>
-  <div class="vanote">Sample: it answers from this sign-in's records by fixed rules and uses your browser's own listening and voice. A live build uses a real AI voice model. In the pilot you type your questions; talking out loud is phase 2.</div></section>`;
+  <div class="vanote">Ask a question or tell it what to write, out loud or typed. What it writes waits in Approvals: nothing is sent from here. It works from your records by fixed rules, not an AI model, and uses this browser's own listening and voice.</div></section>`;
   [...w.children].forEach(c=>document.body.appendChild(c));
   $("#vabtn").onclick=()=>vaOpen($("#va").hidden); $("#vax").onclick=()=>vaOpen(false); $("#vamic").onclick=vaListen;
   $("#vamute").onclick=()=>{store.set("ccc-vamute",!vaMute());if(vaMute())try{speechSynthesis.cancel();}catch(e){}vaRender();};
@@ -2138,7 +2277,7 @@ function wsJobForm(id){
     </div>
     <div><div class="small dim">Place on the job map: click or tap the spot. <span id="wjpos">${pos?"A spot is set.":"No spot set yet. The job is left off the map until you set one."}</span></div>
       <div class="wsmapbox" id="wjmapbox">${mapHTML("wsmap")}</div></div>
-    <div class="mute small">${p&&!p.hand?"This is a sample job. Its dates move with today unless you change them here; then they stay where you put them.":"Dates you type stay fixed. The address is not looked up: the map spot is the one you click."} The six offices listed are the ones this version knows.</div>
+    <div class="mute small">${p&&!p.hand?"This job's dates move with today unless you change them here; then they stay where you put them.":"Dates you type stay fixed. The address is not looked up: the map spot is the one you click."} The six offices listed are the ones this version knows.</div>
     <div class="wsmsg" role="status"></div>
     <div class="row"><button type="button" class="btn" id="wjx">Cancel</button><button type="submit" class="btn on">${p?"Save changes":"Add this job"}</button></div></form>`);
   const g=x=>dg.querySelector("#"+x), svg=dg.querySelector("#wsmap svg"), NS="http://www.w3.org/2000/svg";

@@ -16,7 +16,8 @@ export const KEYS = {
   "ccc-rep",
   "ccc-sched",
   "ccc-sco",
-  "ccc-sconf"
+  "ccc-sconf",
+  "ccc-vaq"
  ],
  "local": [
   "ccc-theme",

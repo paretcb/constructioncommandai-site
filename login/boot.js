@@ -185,7 +185,6 @@ async function open() {
   ws.GIS = structuredClone(row.map);
   row.map = null;
   $('#signin').hidden = true; $('#loading').hidden = true; $('#shell').hidden = false;
-  $('#samplebar').hidden = row.data.sample !== true;
   document.title = `${row.data.COMPANY || 'Command center'} | Construction Command AI`;
   try {
     startEngine(ws, host);
