@@ -1,6 +1,6 @@
 /* Lets the app open without signal. The page itself is fetched fresh whenever there is a connection, so an
    update reaches people the next time they open it; the saved copy is used when there is none (or it is very slow). */
-const CACHE = "cca-app-4e5e2b7fb6";
+const CACHE = "cca-app-ef5a2a49dd";
 const FILES = ["./", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/montserrat-latin-wght.woff2", "fonts/inter-latin-wght.woff2"];
 

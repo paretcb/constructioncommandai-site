@@ -370,7 +370,7 @@ function morningBrief(){
 function vOverview(){
   const active=PROJECTS.filter(p=>p.cur<6||p.pct<1), cv=sum(active,p=>p.revised), wpct=sum(active,p=>p.pct*p.revised)/cv;
   const pend=COS.filter(c=>c.status==="Pending");
-  return `<div class="ph"><div><h1>Construction Command AI</h1><p>${COMPANY} · Every job, crew, inspection and dollar on one screen. Alerts below are computed from the records; nobody types them in.</p></div><span class="stamp">AS OF ${fdy(0).toUpperCase()}</span></div>
+  return `<div class="ph"><div><h1>Construction Command AI</h1><p>${COMPANY} · Every job, crew, inspection and dollar on one screen. Alerts below are computed from the records; nobody types them in.</p></div><span class="stamp">As of ${fdy(0)}</span></div>
   ${stats([["Active jobs",active.length,`${PROJECTS.filter(p=>p.health==="red").length} at risk · ${PROJECTS.filter(p=>p.health==="amber").length} watch`],["Contract value",$M(cv),"incl. approved change orders"],["Complete",pctf(wpct),"weighted by contract"],["Billed to date",$M(sum(PROJECTS,p=>p.billed)),`${$M(sum(PROJECTS,p=>p.retHeld))} retainage held`],["Pending COs",$M(sum(pend,c=>c.amt)),`${pend.length} awaiting owner`],["On site today",sum(PROJECTS,p=>p.crew),`${VENDORS.length} vendors & subs`],["Awaiting approval",openQ().length,`${openQ().filter(q=>q.sev==="bad").length} urgent · AI drafts`]])}
   <div class="split">
     <div class="grid">${frame("AI morning brief",morningBrief(),chip("Draft","accent"))}
@@ -1153,8 +1153,8 @@ function vXHome(){
     PERMITS.filter(x=>x.p===p.id&&x.exp!=null&&x.exp<=45).forEach(x=>watch.push(["warn",`Permit expires ${fd(x.exp)}`,`${p.name} · ${x.kind} · ${x.no}`,"#permits"]));
   });
   const head=r==="lender"
-    ?`<div class="ph"><div><h1>Loan portfolio</h1><p>${LENDER} · The construction loans you fund with ${COMPANY} as builder. Budget, draws, photos and permits come from the same records the builder works from, so nothing is retyped for you.</p></div><span class="stamp">AS OF ${fdy(0).toUpperCase()}</span></div>`
-    :`<div class="ph"><div><h1>Your projects</h1><p>${OWNERCO} · Where each project stands today, what it has cost so far and what needs a decision from you. Built from the same records your builder works from.</p></div><span class="stamp">AS OF ${fdy(0).toUpperCase()}</span></div>`;
+    ?`<div class="ph"><div><h1>Loan portfolio</h1><p>${LENDER} · The construction loans you fund with ${COMPANY} as builder. Budget, draws, photos and permits come from the same records the builder works from, so nothing is retyped for you.</p></div><span class="stamp">As of ${fdy(0)}</span></div>`
+    :`<div class="ph"><div><h1>Your projects</h1><p>${OWNERCO} · Where each project stands today, what it has cost so far and what needs a decision from you. Built from the same records your builder works from.</p></div><span class="stamp">As of ${fdy(0)}</span></div>`;
   const st=r==="lender"
     ?[["Loans",ps.length,`${COMPANY} is the builder`],["Committed",$M(sum(F,f=>f.x.loan.amt)),"construction loans"],["Drawn to date",$M(sum(F,f=>f.drawn)),pctf(sum(F,f=>f.drawn)/sum(F,f=>f.x.loan.amt))+" of commitments"],["Still available",$M(sum(F,f=>f.avail)),"before open draws"],["Open draws",F.filter(f=>f.stg<5).length,$$(sum(F.filter(f=>f.stg<5),f=>f.d.req))],["Watch items",watch.length,`${watch.filter(w=>w[0]==="bad").length} serious`]]
     :[["Projects",ps.length,`built by ${COMPANY}`],["Contracts",$M(sum(ps,p=>p.revised)),"incl. approved change orders"],["Billed to date",$M(sum(F,f=>f.prev)),pctf(sum(F,f=>f.prev)/sum(F,f=>f.sv))+" of the work"],["Retainage you hold",$M(sum(F,f=>f.prev*f.p.ret)),"released at completion"],["Decisions needed",pend.length,pend.length?$$(sum(pend,c=>c.amt))+" in change orders":"nothing waiting"],["Watch items",watch.length,`${watch.filter(w=>w[0]==="bad").length} serious`]];
@@ -1223,7 +1223,7 @@ function sInspTable(list){
 }
 function vSHome(){
   const v=myV(), d=subData(v), nx=d.look.find(l=>l.off>=0), openP=d.punch.filter(x=>pst(x)==="open"), ahead=d.insp.filter(i=>i.off>=0&&i.status!=="Passed");
-  return `<div class="ph"><div><h1>${esc(v.name)}</h1><p>${esc(v.trade)} · Your work with ${COMPANY}: where you are due and when, what is left to fix, and the inspections on your work. You see your own work only.</p></div><span class="stamp">AS OF ${fdy(0).toUpperCase()}</span></div>
+  return `<div class="ph"><div><h1>${esc(v.name)}</h1><p>${esc(v.trade)} · Your work with ${COMPANY}: where you are due and when, what is left to fix, and the inspections on your work. You see your own work only.</p></div><span class="stamp">As of ${fdy(0)}</span></div>
   ${stats([["Next on site",nx?dw(nx.off):"—",nx?P[nx.p].name:"nothing scheduled"],["Next 3 weeks",d.look.length,`${new Set(d.look.map(l=>l.p)).size} job${new Set(d.look.map(l=>l.p)).size===1?"":"s"}`],["Open punch items",openP.length,`${openP.filter(x=>x.due<0).length} past due`],["Inspections ahead",ahead.length,"on your work"],["Paperwork",d.todo.filter(t=>!/Punch/.test(t[1])).length?"Action":"Current",d.todo.filter(t=>!/Punch/.test(t[1])).length?"see below":"nothing needed"],["Payments this week",d.pay.length,d.pay.length?(d.pay.every(r=>r.ok)?"cleared to pay":d.pay.filter(r=>!r.ok).length+" on hold"):"none in this batch"]])}
   <div class="split"><div class="grid">
     ${frame("Your next 3 weeks",sLookTable(v,d.look),`<a href="#look">Look-ahead →</a>`)}
@@ -2387,7 +2387,7 @@ function route(){
   bar.textContent=ps.all?"Paused: no messages or calls are going out, company-wide":"Paused: no messages or calls going out for "+ps.jobs.map(j=>P[j].name).join(", ");
   $("#who").innerHTML=role?`<b>${esc(ROLES[role].n)}</b> · ${esc(roleOrg())}`:"Not signed in";
   $("#swrole").hidden=!role||v==="signin"; $("#brandorg").textContent=role?roleOrg():COMPANY;
-  jq.placeholder=role==="gc"?"JUMP TO JOB, VENDOR, RFI…":"JUMP TO A PAGE…";
+  jq.placeholder=role==="gc"?"Search jobs, vendors, RFIs…":"Search pages…";
   if(role==="gc"&&v!=="signin") wire(v);
   wirePortal();
   vaSync();
@@ -2422,10 +2422,10 @@ jq.oninput=()=>{const q=jq.value.trim().toLowerCase();jres=q?idx().filter(r=>r.s
 jq.onkeydown=e=>{if(e.key==="ArrowDown"){jsel=Math.min(jres.length-1,jsel+1);drawJ();e.preventDefault();}else if(e.key==="ArrowUp"){jsel=Math.max(0,jsel-1);drawJ();e.preventDefault();}else if(e.key==="Enter"&&jres[jsel]){location.hash=jres[jsel].h;jq.value="";jres=[];drawJ();}else if(e.key==="Escape"){jq.value="";jres=[];drawJ();}};
 jl.onclick=()=>{jq.value="";jres=[];drawJ();};
 document.addEventListener("click",e=>{if(!e.target.closest(".jump")){jres=[];drawJ();}});
-const tick=()=>{$("#clock").textContent=new Date().toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).toUpperCase();};
+const tick=()=>{$("#clock").textContent=new Date().toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});};
 tick(); setInterval(tick,30000);
 const setTheme=t=>{document.documentElement.dataset.theme=t;$("#theme").textContent=t==="light"?"Dark":"Light";store.set("ccc-theme",t);};
-setTheme(store.get("ccc-theme","dark")); $("#theme").onclick=()=>{setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");const h=location.hash;route();location.hash=h;};
+setTheme(store.get("ccc-theme","light")); $("#theme").onclick=()=>{setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");const h=location.hash;route();location.hash=h;};
 $("#swrole").onclick=()=>{location.hash="#signin";};
 $("#provider").textContent=PROVIDER; $("#raillinks").innerHTML=siteLinks(); $("#foot").innerHTML=`${esc(PROVIDER)} · Construction Command AI · Signed-in command center · ${siteLinks()}`;
 window.addEventListener("hashchange",route); route();

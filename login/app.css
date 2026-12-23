@@ -5,7 +5,7 @@
 @font-face{font-family:"Rajdhani";src:url("fonts/rajdhani-latin-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("fonts/inter-latin-wght.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-latin-wght.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
-/* Mission-control HUD: sticky left rail, top bar with sweep line, framed panels with corner ticks. Accent = safety orange. Yellow/red/green are status only. */
+/* The first look (dark HUD). The brand look at the end of this style block sits on top of these rules. */
 :root{
   color-scheme:dark;
   --bg:#04070b;--p1:#070c13;--p2:#0a111b;--p3:#0e1724;--line:#16263a;--line2:#23405f;
@@ -448,6 +448,160 @@ td>a:not([class]),.r>a{display:inline-block;padding-block:4px}
 .dsteps p{margin:0}
 .dsteps ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
 @media(max-width:600px){.paper td:first-child{width:42%}}
+/* ============ 2026-12-23: the brand look ============
+   The first version of this page was a dark "mission control" screen (glow, moving line, corner ticks, wide capitals,
+   a sci-fi font). This block puts the brand on top of those rules: Graphite, Safety orange, Steel and Concrete,
+   Montserrat headings and Inter text (the website's fonts), light by default, with a graphite side menu so the logo
+   sits on its own colour. Orange TEXT on a light page uses a darker step (--ac) because the brand orange is too
+   faint to read there; fills and the main button use the brand orange (--brand). It only restyles. */
+@font-face{font-family:"Montserrat";src:url("fonts/montserrat-latin-wght.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root,:root[data-theme="light"]{
+  color-scheme:light;
+  --brand:#FF6B35;--graphite:#101820;--rail:#101820;--rail-fg:#F5F5F0;--rail-dim:#A9B4C2;
+  --bg:#F5F5F0;--p1:#FFFFFF;--p2:#FAFAF7;--p3:#EFEFE9;--line:#E3E3DB;--line2:#C9CCC4;
+  --fg:#101820;--dim:#3A4654;--mute:#5E6B7E;
+  --ac:#B8400F;--ac-soft:#9A3412;--ac-bg:rgba(255,107,53,.10);--ac-glow:rgba(255,107,53,.30);--grid:transparent;
+  --warn:#8A5A00;--bad:#B42318;--ok:#0B7A55;
+  --land:#ECEEE8;--water:#A9C9E8;--road:#A3AFBF;--road2:#CBD2DB;
+  --ph0:#6b7889;--ph1:#6a4fc9;--ph2:#9a5b28;--ph3:#E0531F;--ph4:#0b877d;--ph5:#1766ad;--ph6:#b3407f;
+  --f-h:"Montserrat","Segoe UI",system-ui,sans-serif;--f-d:"Inter","Segoe UI",system-ui,sans-serif;--f-m:"Inter","Segoe UI",system-ui,sans-serif;
+  --card-shadow:0 1px 2px rgba(16,24,32,.06);--pop-shadow:0 18px 48px rgba(16,24,32,.22);
+  --fab-bg:#101820;--fab-fg:#F5F5F0;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101820;--p1:#16212C;--p2:#1B2733;--p3:#243140;--line:#2A3847;--line2:#3D4D60;
+  --fg:#F5F5F0;--dim:#A9B4C2;--mute:#8492A4;
+  --ac:#FF6B35;--ac-soft:#FFA07A;--ac-bg:rgba(255,107,53,.12);--ac-glow:rgba(255,107,53,.35);--grid:transparent;
+  --warn:#F2C14E;--bad:#FF5C7A;--ok:#4FD1A1;
+  --land:#16212C;--water:#2B6CA3;--road:#3D4D60;--road2:#2A3847;
+  --ph0:#8a97a8;--ph1:#b79cff;--ph2:#c98d5a;--ph3:#FF6B35;--ph4:#57d9cf;--ph5:#7cc4ff;--ph6:#f09bd0;
+  --rail:#0C131A;--card-shadow:none;--pop-shadow:0 18px 48px rgba(0,0,0,.55);
+  --fab-bg:#FF6B35;--fab-fg:#101820;
+}
+/* capitals and wide spacing off everywhere; the few places that keep them say so below */
+*,*::before,*::after{letter-spacing:normal!important;text-transform:none!important}
+body{background:var(--bg);font:14px/1.5 var(--f-s)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+a{color:var(--ac);text-decoration-color:color-mix(in srgb,var(--ac) 40%,transparent)}
+.skiplink{background:var(--brand);color:#101820}
+/* the gimmicks: moving line, corner ticks, glow, slide-in */
+.top::after,.frame::before,.frame::after{display:none}
+.frame{animation:none;box-shadow:var(--card-shadow);background:var(--p1);border-radius:10px;overflow:clip}
+.rag.red,.phasebar i.cur{box-shadow:none}
+/* side menu: graphite in both themes, so the logo sits on its own colour */
+.rail{background:var(--rail);border-right:0;scrollbar-color:#3D4D60 transparent}
+.brand{padding:18px 14px 14px;gap:12px}
+.brand img{width:40px;height:40px;border-radius:8px}
+.brand b{font:800 13px/1.25 var(--f-h);color:var(--rail-fg)}
+.brand b em{font-style:normal;color:var(--brand)}
+.brand span{font:500 12px/1.3 var(--f-s);color:var(--rail-dim);margin-top:3px}
+.nav{padding:6px 0 10px}
+.nav a{font:500 14px/1.2 var(--f-s);color:#D5DBE3;padding:8px 14px;border-left:3px solid transparent}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav a.on{color:#fff;font-weight:600;background:rgba(255,107,53,.16);border-left-color:var(--brand)}
+.nav a i{font:500 12px var(--f-s);color:var(--rail-dim)}
+.nav a i.bad{color:#fff;background:#B42318;border-radius:999px;padding:1px 7px}
+.nav .sep{font:600 11px var(--f-s);letter-spacing:.08em!important;text-transform:uppercase!important;color:#8492A4;opacity:1;border-top:1px solid rgba(255,255,255,.08);margin-top:10px;padding:14px 14px 6px}
+.railnote{color:var(--rail-dim);border-top-color:rgba(255,255,255,.08);padding:14px}
+.railnote b{color:var(--rail-fg)}
+.railnote a{color:#FFB08F}
+/* top bar */
+.top{background:var(--p1);backdrop-filter:none;padding:10px 24px}
+.jump input{background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:400 14px var(--f-s)}
+.jump input:focus{border-color:var(--line2);background:var(--p1)}
+.jump ul{border-radius:8px;border-color:var(--line);box-shadow:var(--pop-shadow);margin-top:4px}
+.who{font:500 13px var(--f-s)}
+.clock{font:400 13px var(--f-s)}
+.pausebar{margin:12px 24px 0;border-radius:8px;font:600 13px var(--f-s)}
+.sample{margin:12px 24px 0;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:8px;background:var(--p1);font-size:13px}
+.sample b{font:600 12px var(--f-s);color:var(--ac)}
+.signlogo img{border-radius:12px}
+/* buttons, fields, chips */
+.btn{border-radius:6px;padding:6px 12px;font:600 13px/1.4 var(--f-s);background:var(--p1);border-color:var(--line2)}
+.btn:hover{border-color:var(--fg);color:var(--fg)}
+.btn.on{background:var(--brand);border-color:var(--brand);color:#101820}
+.btn.on:hover{background:#F25C24;border-color:#F25C24;color:#101820}
+.btn.sm{padding:3px 10px;font-size:12px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:6px}
+.toolbar select,.toolbar input[type=text],.toolbar input[type=date],form.add input,form.add select,select.lv,.role select{padding:6px 10px;font:400 13px var(--f-s)}
+.chip{border-radius:999px;font:500 12px/22px var(--f-s);padding:0 9px;background:var(--p3);border-color:transparent}
+.steps span{border-radius:999px;font:500 12px/1.2 var(--f-s);padding:5px 10px}
+/* page header and spacing */
+.view{padding-block:20px 56px;padding-inline:24px;gap:16px}
+.ph h1{font:700 26px/1.15 var(--f-h);letter-spacing:-.01em!important}
+.ph p{font-size:14px;margin-top:6px}
+.stamp{font:500 12px var(--f-s)}
+.grid,.cards,.roles,.jcards,.split{gap:16px}
+/* panels */
+.fh{padding:12px 16px}
+.fh h2{font:600 14px/1.3 var(--f-s);color:var(--fg)}
+.label{font:500 12px/1.3 var(--f-s);color:var(--dim)}
+.fb:not(.flush){padding:14px 16px}
+.g-stats{gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.stat{padding:14px}
+.stat .v{font:700 24px/1.1 var(--f-h);font-variant-numeric:tabular-nums;margin-top:8px}
+.stat .n{font-size:12px}
+.kv dt{font:500 13px/1.5 var(--f-s)}
+.card{padding:16px;gap:10px}
+.card:hover{border-color:var(--line2);box-shadow:0 6px 18px rgba(16,24,32,.10)}
+.card h3,.role h3,.jcard h3,.pclrec h3,.mappanel h3{font-family:var(--f-h)}
+.card h3{font-size:17px;line-height:1.25}
+.card .row{font:400 13px var(--f-s)}
+.card .nxt span:nth-child(odd){font:500 12px/1.6 var(--f-s)}
+.rh{border-radius:10px}
+.rh h2{font:700 24px/1.2 var(--f-h)}
+.rk{font:600 12px var(--f-s)}
+.auto h4{font:600 14px var(--f-s)}
+.mail h3{font:600 13px var(--f-s)}
+.sed h3{font:700 16px var(--f-h);color:var(--fg)}
+.wx b,.jn span,.mh span,.dsteps h4,details.tr summary,.photo figcaption b,.lightbox figcaption b{font-size:12px}
+.mh span{width:70px}
+.p2note,.dnote,.dflash,.empty,.dropz,.gjob,.photo,.paper,.sed .pv{border-radius:8px}
+.photo{overflow:hidden}
+/* tables */
+th{font:600 12px/1.3 var(--f-s);padding:10px 12px;border-bottom-color:var(--line)}
+td{padding:9px 12px}
+tbody tr:hover td{background:color-mix(in srgb,var(--fg) 3%,transparent)}
+td.n,th.n,.num{font-family:var(--f-s);font-variant-numeric:tabular-nums}
+tr.grp td{font:600 12px var(--f-s);color:var(--dim)}
+/* links inside tables read as text, not as a column of orange; drafts sit on plain paper, not a tint */
+td a:not([class]){color:var(--fg);text-decoration-color:var(--line2)}
+td a:not([class]):hover{color:var(--ac);text-decoration-color:currentColor}
+.msg{background:var(--p2);border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:6px;padding:10px 12px;font-size:13px}
+.jn span{font-size:11px}
+/* progress bars */
+.phasebar{gap:3px}
+.phasebar i{height:6px;border:0;border-radius:3px}
+.phasebar i.done{background:var(--brand);opacity:.4}
+.phasebar i.cur{background:var(--brand)}
+.pct{height:6px;border:0;border-radius:3px;overflow:hidden}
+.pct i,.bar .t i{background:var(--brand);opacity:1}
+.bar .t{border:0;border-radius:5px;overflow:hidden}
+/* pop-ups, Dispatch */
+.sed{border-color:var(--line2);border-radius:12px;box-shadow:var(--pop-shadow)}
+.sed::backdrop,.lightbox{background:rgba(16,24,32,.55)}
+.lightbox figure{border-color:var(--line2);border-radius:10px;overflow:hidden}
+.mappanel{border-color:var(--line2);border-radius:10px;box-shadow:var(--pop-shadow)}
+.vabtn{border:0;border-radius:999px;background:var(--fab-bg);color:var(--fab-fg);font:600 14px var(--f-s);padding:12px 18px;box-shadow:0 8px 24px rgba(16,24,32,.30)}
+.va{border-color:var(--line2);border-radius:14px;overflow:hidden;box-shadow:var(--pop-shadow)}
+.vah{font:600 14px var(--f-s);padding:10px 12px}
+.vam{border-radius:10px}
+.vam.u{border-color:transparent}
+.vasug button{border-radius:999px;font-size:12px;padding:4px 10px}
+.vamic{border-radius:6px;border-color:var(--line2);color:var(--ac)}
+.vamic.on{background:var(--brand);border-color:var(--brand);color:#101820}
+/* phone: the menu is a strip across the top */
+@media (max-width:860px){
+  .brand{padding:8px 10px}.brand img{width:30px;height:30px}.brand b{display:none}
+  .nav{padding:0}
+  .nav a{border-left:0;border-bottom:3px solid transparent;padding:14px 12px}
+  .nav a.on{border-bottom-color:var(--brand)}
+  .top{padding:8px 14px}
+  .view{padding-inline:14px;padding-block:14px 72px}
+  .sample,.pausebar{margin-inline:14px}
+}
+@media print{.frame{box-shadow:none}}
 
 
 /* ============ signed-in app only (platform/workspace/src/extra.css) ============ */
@@ -483,17 +637,23 @@ td>a:not([class]),.r>a{display:inline-block;padding-block:4px}
 .wsdlg fieldset.wsjobs legend{font-size:12px;color:var(--dim);padding:0 4px}
 @media (max-width:520px){.wsdlg fieldset.wsjobs{grid-template-columns:1fr}}
 @media print{.wsbar,.wspreview{display:none!important}}
-/* 2026-12-21: the side menu was hard to read (grey on near-black). Brighter labels, a solid panel behind
-   them, clearer section headings and counts, and a stronger "you are here" row. Colours come from the
-   theme, so the light theme follows. Sizes only change on wide screens, where the menu is a column. */
-.rail{background:var(--p2);border-right-color:var(--line2)}
-.nav a{color:color-mix(in srgb,var(--fg) 88%,var(--dim));font-weight:700}
-.nav a:hover{color:var(--fg);background:color-mix(in srgb,var(--ac) 16%,transparent)}
-.nav a.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 20%,transparent);border-left-width:3px}
-.nav a i{color:var(--dim);font-weight:600}
-.nav a i.bad{color:var(--bad)}
-.nav .sep{color:var(--ac);opacity:.85;border-top:1px solid var(--line2);margin-top:8px}
-.brand span{color:var(--dim)}
-.railnote{color:var(--dim)}
-.railnote b{color:var(--fg)}
-@media (min-width:1000px){.nav a{font-size:14px;padding-block:8px}.nav a i{font-size:12px}.nav .sep{font-size:11px}}
+/* 2026-12-23: the brand look itself now lives in the demo's own styles. These are the pieces only this app has:
+   the save line, the preview banner and the sign-in card. */
+.wsbar{margin:10px 24px 0;font:500 12px var(--f-s)}
+.wsbar.warn,.wsbar.bad{border-radius:8px}
+.wspreview{background:#FFD84A;color:#1a1400}
+/* sign-in */
+.wssignin .frame{max-width:400px;box-shadow:0 12px 40px rgba(16,24,32,.12)}
+.wshead{display:flex;gap:14px;align-items:center;padding:20px 24px;background:#101820;color:#F5F5F0}
+.wshead img{width:52px;height:52px;border-radius:10px}
+.wshead b{display:block;font:800 17px/1.2 var(--f-h)}
+.wshead b em{font-style:normal;color:#FF6B35}
+.wshead span{display:block;font-size:13px;color:#A9B4C2;margin-top:2px}
+.wssignin .fb,.wssignin .fb:not(.flush){padding:24px}
+.wssignin h1{font:700 22px/1.2 var(--f-h);margin:0 0 6px}
+.wssignin label{font:500 13px/1.6 var(--f-s);color:var(--fg)}
+.wssignin input{border-color:var(--line2);background:var(--p1)}
+.wssignin .btn{font-size:15px}
+/* the big logo on the Preview-as page repeats the one in the menu */
+.signlogo{display:none}
+@media (max-width:860px){.wsbar{margin-inline:14px}}
