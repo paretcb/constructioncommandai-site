@@ -1,7 +1,7 @@
 {
   "name": "Construction Command AI",
   "short_name": "Command AI",
-  "description": "Sample phone app: what needs you today, on every job.",
+  "description": "Demo phone app: what needs you today, on every job.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
